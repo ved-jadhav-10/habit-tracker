@@ -103,4 +103,10 @@ class HabitRepository {
           ),
         );
   }
+
+  /// One habit by id, including archived ones. Emits null once it is deleted.
+  Stream<Habit?> watchOne(String id) {
+    final q = _db.select(_db.habits)..where((h) => h.id.equals(id) & h.deletedAt.isNull());
+    return q.watchSingleOrNull();
+  }
 }

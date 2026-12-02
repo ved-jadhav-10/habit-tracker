@@ -19,3 +19,10 @@ final habitDayLogsProvider = StreamProvider.family<Map<String, double>, String>(
 final habitLogsProvider = StreamProvider.family<Map<String, double>, String>(
   (ref, habitId) => ref.watch(habitRepositoryProvider).watchLogs(habitId),
 );
+
+final habitProvider = StreamProvider.family<Habit?, String>(
+  (ref, id) => ref.watch(habitRepositoryProvider).watchOne(id),
+);
+
+final archivedHabitsProvider =
+    StreamProvider<List<Habit>>((ref) => ref.watch(habitRepositoryProvider).watchArchived());
