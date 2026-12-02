@@ -1,0 +1,51 @@
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../features/insights/ui/insights_screen.dart';
+import '../../features/plan/ui/plan_screen.dart';
+import '../../features/today/ui/today_screen.dart';
+import '../../features/track/ui/track_screen.dart';
+
+final appRouter = GoRouter(
+  initialLocation: '/today',
+  routes: [
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, shell) => _Shell(shell: shell),
+      branches: [
+        _branch('/today', const TodayScreen()),
+        _branch('/plan', const PlanScreen()),
+        _branch('/track', const TrackScreen()),
+        _branch('/insights', const InsightsScreen()),
+      ],
+    ),
+  ],
+);
+
+StatefulShellBranch _branch(String path, Widget screen) => StatefulShellBranch(
+      routes: [GoRoute(path: path, builder: (_, _) => screen)],
+    );
+
+class _Shell extends StatelessWidget {
+  const _Shell({required this.shell});
+  final StatefulNavigationShell shell;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: shell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: shell.currentIndex,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        onDestinationSelected: (i) =>
+            shell.goBranch(i, initialLocation: i == shell.currentIndex),
+        destinations: const [
+          NavigationDestination(icon: Icon(LucideIcons.sun), label: 'Today'),
+          NavigationDestination(icon: Icon(LucideIcons.calendarDays), label: 'Plan'),
+          NavigationDestination(icon: Icon(LucideIcons.layoutGrid), label: 'Track'),
+          NavigationDestination(icon: Icon(LucideIcons.chartNoAxesColumn), label: 'Insights'),
+        ],
+      ),
+    );
+  }
+}
