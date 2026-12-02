@@ -24,6 +24,7 @@ Habit _habit({
 Map<String, double> _days(List<String> keys, [double v = 1]) => {for (final k in keys) k: v};
 
 void main() {
+  completionRateTests();
   test('daily streak counts back from today when today is done', () {
     final logs = _days(['2026-12-02', '2026-12-01', '2026-11-30']);
     expect(computeStreak(_habit(), logs, _today).current, 3);
@@ -74,5 +75,26 @@ void main() {
   test('a habit with no schedule does not loop forever', () {
     final h = _habit(frequency: HabitFrequency.weekdays, mask: 0);
     expect(computeStreak(h, {}, _today).current, 0);
+  });
+}
+
+void completionRateTests() {
+  group('completionRate', () {
+    test('counts done days among scheduled days, ignoring a pending today', () {
+      final h = _habit(created: DateTime(2026, 11, 25));
+      // 25 Nov..1 Dec = 7 days, 4 done; today (2 Dec) pending is skipped.
+      final logs = _days(['2026-11-25', '2026-11-26', '2026-11-28', '2026-12-01']);
+      expect(completionRate(h, logs, _today), closeTo(4 / 7, 0.001));
+    });
+
+    test('unscheduled days are not counted against the habit', () {
+      final h = _habit(frequency: HabitFrequency.weekdays, mask: 1, created: DateTime(2026, 11, 23));
+      // Only Mondays: 23 Nov and 30 Nov. One done.
+      expect(completionRate(h, _days(['2026-11-30']), _today), 0.5);
+    });
+
+    test('a habit made today has no history yet', () {
+      expect(completionRate(_habit(created: DateTime(2026, 12, 2)), {}, _today), 0);
+    });
   });
 }

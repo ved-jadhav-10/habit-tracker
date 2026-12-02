@@ -115,3 +115,30 @@ Streak _weekly(Habit h, Map<String, double> logs, DateTime today, DateTime floor
   }
   return Streak(current: current, best: best, inWeeks: true);
 }
+
+/// Share of scheduled days in the last [days] days (ending today) that were
+/// completed, from 0 to 1. Today is skipped while it is still pending.
+/// Per-week habits are measured by how many weeks reached their target.
+double completionRate(Habit h, Map<String, double> logs, DateTime today, {int days = 30}) {
+  final now = dateOnly(today);
+  final created = dateOnly(h.createdAt.toLocal());
+  var start = DateTime(now.year, now.month, now.day - (days - 1));
+  if (start.isBefore(created)) start = created;
+  if (start.isAfter(now)) return 0;
+
+  var scheduled = 0, ok = 0;
+  for (final day in daysBetween(start, now)) {
+    if (!isScheduled(h, day)) continue;
+    final good = isDayOk(h, logs[dayKey(day)] ?? 0);
+    if (isSameDay(day, now) && !good && h.type != HabitType.avoid) continue;
+    scheduled++;
+    if (good) ok++;
+  }
+  if (h.frequency == HabitFrequency.perWeek) {
+    // Compare days done with the number of days the weekly target asks for.
+    final weeks = (daysBetween(start, now).length / 7).clamp(1, 1000);
+    final wanted = (h.perWeek * weeks).ceil();
+    return wanted == 0 ? 0 : (ok / wanted).clamp(0.0, 1.0);
+  }
+  return scheduled == 0 ? 0 : ok / scheduled;
+}
