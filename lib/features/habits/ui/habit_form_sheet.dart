@@ -10,6 +10,7 @@ import '../../../core/widgets/app_icons.dart';
 import '../../../core/widgets/choice_chips.dart';
 import '../../../core/widgets/icon_picker.dart';
 import '../../../core/widgets/tag_color_picker.dart';
+import '../domain/habit_templates.dart';
 import '../providers.dart';
 
 /// Opens the create form, or the edit form when a habit is given.
@@ -65,6 +66,17 @@ class _HabitFormSheetState extends ConsumerState<HabitFormSheet> {
 
   bool get _needsTarget => _type == HabitType.count || _type == HabitType.duration;
 
+  void _applyTemplate(HabitTemplate t) {
+    setState(() {
+      _name.text = t.name;
+      _icon = t.icon;
+      _color = t.color;
+      _type = t.type;
+      _target.text = _fmt(t.target);
+      _unit.text = t.unit;
+    });
+  }
+
   Future<void> _save() async {
     final name = _name.text.trim();
     if (name.isEmpty) return;
@@ -119,6 +131,17 @@ class _HabitFormSheetState extends ConsumerState<HabitFormSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (widget.habit == null) ...[
+                Text('START FROM A TEMPLATE', style: label),
+                const SizedBox(height: 8),
+                ChoiceChips<HabitTemplate>(
+                  options: habitTemplates,
+                  selected: const {},
+                  labelOf: (t) => t.name,
+                  onTap: _applyTemplate,
+                ),
+                const SizedBox(height: 20),
+              ],
               Row(children: [
                 InkWell(
                   borderRadius: BorderRadius.circular(8),
