@@ -25,6 +25,7 @@ Map<String, double> _days(List<String> keys, [double v = 1]) => {for (final k in
 
 void main() {
   completionRateTests();
+  stepTests();
   test('daily streak counts back from today when today is done', () {
     final logs = _days(['2026-12-02', '2026-12-01', '2026-11-30']);
     expect(computeStreak(_habit(), logs, _today).current, 3);
@@ -96,5 +97,16 @@ void completionRateTests() {
     test('a habit made today has no history yet', () {
       expect(completionRate(_habit(created: DateTime(2026, 12, 2)), {}, _today), 0);
     });
+  });
+}
+
+void stepTests() {
+  test('step size scales with the target', () {
+    expect(stepFor(_habit(type: HabitType.count, target: 8)), 1);
+    expect(stepFor(_habit(type: HabitType.count, target: 50)), 5);
+    expect(stepFor(_habit(type: HabitType.count, target: 2000)), 100);
+    expect(stepFor(_habit(type: HabitType.count, target: 8000)), 500);
+    expect(stepFor(_habit(type: HabitType.duration, target: 20)), 5);
+    expect(stepFor(_habit(type: HabitType.duration, target: 90)), 10);
   });
 }

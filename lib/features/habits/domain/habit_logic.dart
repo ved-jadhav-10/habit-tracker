@@ -142,3 +142,13 @@ double completionRate(Habit h, Map<String, double> logs, DateTime today, {int da
   }
   return scheduled == 0 ? 0 : ok / scheduled;
 }
+
+/// How much the + and - buttons change a count or duration habit.
+double stepFor(Habit h) {
+  if (h.type == HabitType.duration) return h.target >= 60 ? 10 : 5;
+  if (h.target >= 5000) return 500;
+  if (h.target >= 1000) return 100;
+  if (h.target >= 100) return 10;
+  if (h.target >= 30) return 5;
+  return 1;
+}

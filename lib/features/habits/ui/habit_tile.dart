@@ -83,7 +83,7 @@ class HabitTile extends ConsumerWidget {
         );
       case HabitType.count:
       case HabitType.duration:
-        final step = habit.type == HabitType.duration ? 5.0 : 1.0;
+        final step = stepFor(habit);
         final unit = habit.unit.isEmpty
             ? (habit.type == HabitType.duration ? 'min' : '')
             : habit.unit;
