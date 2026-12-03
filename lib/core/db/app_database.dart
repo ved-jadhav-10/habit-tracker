@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import 'tables/body.dart';
+import 'seed/exercise_seed.dart';
 import 'tables/common.dart';
 import 'tables/events.dart';
 import 'tables/food.dart';
@@ -10,16 +11,17 @@ import 'tables/mood.dart';
 import 'tables/settings.dart';
 import 'tables/sleep.dart';
 import 'tables/tasks.dart';
+import 'tables/workouts.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [TaskLists, Tasks, Subtasks, Habits, HabitLogs, SleepLogs, MoodLogs, BodyLogs, Events, Foods, FoodLogs, SavedMeals, SavedMealItems, Settings])
+@DriftDatabase(tables: [TaskLists, Tasks, Subtasks, Habits, HabitLogs, SleepLogs, MoodLogs, BodyLogs, Events, Foods, FoodLogs, SavedMeals, SavedMealItems, Exercises, Routines, RoutineExercises, WorkoutSessions, WorkoutSets, Settings])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
       : super(executor ?? driftDatabase(name: 'habit_tracker'));
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -39,9 +41,32 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(savedMeals);
             await m.createTable(savedMealItems);
           }
+          // v7 added workouts.
+          if (from < 7) {
+            await m.createTable(exercises);
+            await m.createTable(routines);
+            await m.createTable(routineExercises);
+            await m.createTable(workoutSessions);
+            await m.createTable(workoutSets);
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
+          await _seedExercises();
         },
       );
+
+  /// Fills the exercise library on first launch. Soft-deleted rows count, so a
+  /// library you emptied on purpose stays empty.
+  Future<void> _seedExercises() async {
+    final count = exercises.id.count();
+    final existing = await (selectOnly(exercises)..addColumns([count])).map((r) => r.read(count)).getSingle();
+    if ((existing ?? 0) > 0) return;
+    await batch((b) {
+      b.insertAll(exercises, [
+        for (final e in seedExercises)
+          ExercisesCompanion.insert(name: e.name, muscle: Value(e.muscle), kind: Value(e.kind)),
+      ]);
+    });
+  }
 }
