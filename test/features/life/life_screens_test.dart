@@ -137,4 +137,20 @@ void main() {
     expect(books.single.status.name, 'reading');
     await close(tester);
   });
+
+  testWidgets('finance: set a budget and see spending against it', (tester) async {
+    await tester.runAsync(() => container.read(financeRepositoryProvider).add(
+          day: '2026-12-02', amount: 80, isIncome: false, category: 'Fun'));
+    await open(tester, 'Finance');
+    await tester.tap(find.byTooltip('Budgets'));
+    await tester.pumpAndSettle();
+    final fun = find.byWidgetPredicate((w) => w is TextField && w.decoration?.semanticCounterText == 'Fun');
+    await tester.enterText(fun, '50');
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+
+    expect(find.text('80 of 50'), findsOneWidget);
+    expect(find.text('Over by 30'), findsOneWidget);
+    await close(tester);
+  });
 }

@@ -15,6 +15,7 @@ import '../../../core/widgets/stat_tile.dart';
 import '../../../core/widgets/sub_page_scaffold.dart';
 import '../domain/finance_logic.dart';
 import '../providers.dart';
+import 'budgets_sheet.dart';
 import 'transaction_form_sheet.dart';
 
 class FinanceScreen extends ConsumerStatefulWidget {
@@ -34,7 +35,8 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
     final month = DateTime(today.year, today.month + _offset, 1);
     final transactions = ref.watch(monthTransactionsProvider(dayKey(month))).value ?? const <Transaction>[];
     final summary = summarize(transactions);
-    final maxCategory = summary.byCategory.isEmpty ? 1.0 : summary.byCategory.first.value;
+    final lines = budgetLines(summary, ref.watch(budgetsProvider));
+    final maxSpend = summary.byCategory.isEmpty ? 0.0 : summary.byCategory.first.value;
 
     return SubPageScaffold(
       floatingActionButton: FloatingActionButton.extended(
@@ -43,7 +45,16 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
         label: const Text('Add'),
       ),
       children: [
-        const PageHeader(title: 'Finance', icon: LucideIcons.wallet, subtitle: 'Money in and out'),
+        PageHeader(
+          title: 'Finance',
+          icon: LucideIcons.wallet,
+          subtitle: 'Money in and out',
+          trailing: IconButton(
+            tooltip: 'Budgets',
+            icon: Icon(LucideIcons.piggyBank, size: 20, color: c.muted),
+            onPressed: () => showBudgetsSheet(context),
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           child: Row(children: [
@@ -71,27 +82,22 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
             Expanded(child: StatTile(value: formatMoney(summary.net), label: 'Net')),
           ]),
         ),
+        if (lines.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 8, 8),
+            child: Row(children: [
+              Expanded(child: Text('Spending by category', style: AppText.h3.copyWith(color: c.text))),
+              TextButton(
+                onPressed: () => showBudgetsSheet(context),
+                child: Text('Budgets', style: AppText.small.copyWith(color: c.muted)),
+              ),
+            ]),
+          ),
+          for (final l in lines) _BudgetRow(line: l, maxSpend: maxSpend),
+        ],
         if (transactions.isEmpty)
           const EmptyState(icon: LucideIcons.wallet, message: 'Nothing recorded this month.')
         else ...[
-          if (summary.byCategory.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-              child: Text('Spending by category', style: AppText.h3.copyWith(color: c.text)),
-            ),
-            for (final e in summary.byCategory)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Expanded(child: Text(e.key, style: AppText.body.copyWith(color: c.text))),
-                    Text(formatMoney(e.value), style: AppText.mono.copyWith(color: c.text, fontSize: 13)),
-                  ]),
-                  const SizedBox(height: 4),
-                  ProgressBar(value: e.value / maxCategory, height: 4),
-                ]),
-              ),
-          ],
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
             child: Text('Transactions', style: AppText.h3.copyWith(color: c.text)),
@@ -127,6 +133,44 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
             ),
         ],
       ],
+    );
+  }
+}
+
+/// A category's spend, as a bar against its budget (or against the biggest category).
+class _BudgetRow extends StatelessWidget {
+  const _BudgetRow({required this.line, required this.maxSpend});
+
+  final BudgetLine line;
+  final double maxSpend;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final red = c.tag(TagColor.red).foreground;
+    final budget = line.budget;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text(line.category, style: AppText.body.copyWith(color: c.text))),
+          Text(
+            budget == null ? formatMoney(line.spent) : '${formatMoney(line.spent)} of ${formatMoney(budget)}',
+            style: AppText.mono.copyWith(color: line.over ? red : c.text, fontSize: 13),
+          ),
+        ]),
+        const SizedBox(height: 4),
+        ProgressBar(
+          value: line.used ?? (maxSpend == 0 ? 0 : line.spent / maxSpend),
+          height: 4,
+          color: line.over ? red : null,
+        ),
+        if (line.over)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text('Over by ${formatMoney(line.spent - budget!)}', style: AppText.small.copyWith(color: red)),
+          ),
+      ]),
     );
   }
 }

@@ -54,3 +54,38 @@ String formatMoney(double v) {
   final cents = parts[1] == '00' ? '' : '.${parts[1]}';
   return '${negative ? '-' : ''}$buf$cents';
 }
+
+/// Settings key holding the monthly budget for [category].
+String budgetKey(String category) => 'budget_$category';
+
+/// Monthly budgets by category, from settings. Categories without one are left out.
+Map<String, double> budgetsFrom(Map<String, String> settings) => {
+      for (final c in expenseCategories)
+        if ((double.tryParse(settings[budgetKey(c)] ?? '') ?? 0) > 0) c: double.parse(settings[budgetKey(c)]!),
+    };
+
+/// One category's spending against its budget, if it has one.
+class BudgetLine {
+  const BudgetLine(this.category, this.spent, this.budget);
+
+  final String category;
+  final double spent;
+  final double? budget;
+
+  bool get over => budget != null && spent > budget!;
+
+  /// Share of the budget used, or null without a budget.
+  double? get used => budget == null ? null : spent / budget!;
+}
+
+/// Spending per category plus budgeted categories with nothing spent yet, biggest spend first.
+List<BudgetLine> budgetLines(FinanceSummary summary, Map<String, double> budgets) {
+  final spent = Map.fromEntries(summary.byCategory);
+  final cats = {...spent.keys, ...budgets.keys};
+  final lines = [for (final c in cats) BudgetLine(c, spent[c] ?? 0, budgets[c])];
+  lines.sort((a, b) {
+    final bySpend = b.spent.compareTo(a.spent);
+    return bySpend != 0 ? bySpend : a.category.compareTo(b.category);
+  });
+  return lines;
+}
