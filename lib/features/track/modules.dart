@@ -21,4 +21,7 @@ const trackModules = [
   TrackModule('sleep', 'Sleep', 'Bedtime, wake time and quality', LucideIcons.bed),
   TrackModule('mood', 'Mood & Journal', 'How the days feel, plus a journal', LucideIcons.smile),
   TrackModule('body', 'Body', 'Weight and measurements', LucideIcons.scale),
+  TrackModule('goals', 'Goals', 'Long-term goals and milestones', LucideIcons.target),
+  TrackModule('finance', 'Finance', 'Income, spending and categories', LucideIcons.wallet),
+  TrackModule('reading', 'Reading & Watchlist', 'Books, movies and series', LucideIcons.bookOpen),
 ];

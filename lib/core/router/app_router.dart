@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../features/body/ui/body_screen.dart';
 import '../../features/food/ui/food_screen.dart';
+import '../../features/finance/ui/finance_screen.dart';
+import '../../features/goals/ui/goals_screen.dart';
 import '../../features/habits/ui/habit_detail_screen.dart';
+import '../../features/reading/ui/reading_screen.dart';
 import '../../features/habits/ui/habits_screen.dart';
 import '../../features/insights/ui/insights_screen.dart';
 import '../../features/mood/ui/mood_screen.dart';
@@ -30,6 +33,18 @@ final appRouter = GoRouter(
               path: '/track',
               builder: (_, _) => const TrackScreen(),
               routes: [
+                GoRoute(
+                  path: 'goals',
+                  builder: (_, _) => const GoalsScreen(),
+                ),
+                GoRoute(
+                  path: 'finance',
+                  builder: (_, _) => const FinanceScreen(),
+                ),
+                GoRoute(
+                  path: 'reading',
+                  builder: (_, _) => const ReadingScreen(),
+                ),
                 GoRoute(
                   path: 'workouts',
                   builder: (_, _) => const WorkoutsScreen(),
