@@ -8,6 +8,7 @@ import '../../features/habits/ui/habit_detail_screen.dart';
 import '../../features/habits/ui/habits_screen.dart';
 import '../../features/insights/ui/insights_screen.dart';
 import '../../features/mood/ui/mood_screen.dart';
+import '../../features/settings/ui/settings_screen.dart';
 import '../../features/sleep/ui/sleep_screen.dart';
 import '../../features/workouts/ui/workouts_screen.dart';
 import '../../features/plan/ui/plan_screen.dart';
@@ -17,6 +18,7 @@ import '../../features/track/ui/track_screen.dart';
 final appRouter = GoRouter(
   initialLocation: '/today',
   routes: [
+    GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => _Shell(shell: shell),
       branches: [
