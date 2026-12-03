@@ -4506,6 +4506,694 @@ class MoodLogsCompanion extends UpdateCompanion<MoodLog> {
   }
 }
 
+class $BodyLogsTable extends BodyLogs with TableInfo<$BodyLogsTable, BodyLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BodyLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: utcNow,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: utcNow,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _weightMeta = const VerificationMeta('weight');
+  @override
+  late final GeneratedColumn<double> weight = GeneratedColumn<double>(
+    'weight',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bodyFatMeta = const VerificationMeta(
+    'bodyFat',
+  );
+  @override
+  late final GeneratedColumn<double> bodyFat = GeneratedColumn<double>(
+    'body_fat',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _waistMeta = const VerificationMeta('waist');
+  @override
+  late final GeneratedColumn<double> waist = GeneratedColumn<double>(
+    'waist',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _chestMeta = const VerificationMeta('chest');
+  @override
+  late final GeneratedColumn<double> chest = GeneratedColumn<double>(
+    'chest',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hipsMeta = const VerificationMeta('hips');
+  @override
+  late final GeneratedColumn<double> hips = GeneratedColumn<double>(
+    'hips',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _armsMeta = const VerificationMeta('arms');
+  @override
+  late final GeneratedColumn<double> arms = GeneratedColumn<double>(
+    'arms',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    day,
+    weight,
+    bodyFat,
+    waist,
+    chest,
+    hips,
+    arms,
+    note,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'body_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BodyLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('weight')) {
+      context.handle(
+        _weightMeta,
+        weight.isAcceptableOrUnknown(data['weight']!, _weightMeta),
+      );
+    }
+    if (data.containsKey('body_fat')) {
+      context.handle(
+        _bodyFatMeta,
+        bodyFat.isAcceptableOrUnknown(data['body_fat']!, _bodyFatMeta),
+      );
+    }
+    if (data.containsKey('waist')) {
+      context.handle(
+        _waistMeta,
+        waist.isAcceptableOrUnknown(data['waist']!, _waistMeta),
+      );
+    }
+    if (data.containsKey('chest')) {
+      context.handle(
+        _chestMeta,
+        chest.isAcceptableOrUnknown(data['chest']!, _chestMeta),
+      );
+    }
+    if (data.containsKey('hips')) {
+      context.handle(
+        _hipsMeta,
+        hips.isAcceptableOrUnknown(data['hips']!, _hipsMeta),
+      );
+    }
+    if (data.containsKey('arms')) {
+      context.handle(
+        _armsMeta,
+        arms.isAcceptableOrUnknown(data['arms']!, _armsMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {day},
+  ];
+  @override
+  BodyLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BodyLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day'],
+      )!,
+      weight: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}weight'],
+      ),
+      bodyFat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}body_fat'],
+      ),
+      waist: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}waist'],
+      ),
+      chest: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}chest'],
+      ),
+      hips: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}hips'],
+      ),
+      arms: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}arms'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+    );
+  }
+
+  @override
+  $BodyLogsTable createAlias(String alias) {
+    return $BodyLogsTable(attachedDatabase, alias);
+  }
+}
+
+class BodyLog extends DataClass implements Insertable<BodyLog> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String day;
+  final double? weight;
+  final double? bodyFat;
+  final double? waist;
+  final double? chest;
+  final double? hips;
+  final double? arms;
+  final String note;
+  const BodyLog({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.day,
+    this.weight,
+    this.bodyFat,
+    this.waist,
+    this.chest,
+    this.hips,
+    this.arms,
+    required this.note,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['day'] = Variable<String>(day);
+    if (!nullToAbsent || weight != null) {
+      map['weight'] = Variable<double>(weight);
+    }
+    if (!nullToAbsent || bodyFat != null) {
+      map['body_fat'] = Variable<double>(bodyFat);
+    }
+    if (!nullToAbsent || waist != null) {
+      map['waist'] = Variable<double>(waist);
+    }
+    if (!nullToAbsent || chest != null) {
+      map['chest'] = Variable<double>(chest);
+    }
+    if (!nullToAbsent || hips != null) {
+      map['hips'] = Variable<double>(hips);
+    }
+    if (!nullToAbsent || arms != null) {
+      map['arms'] = Variable<double>(arms);
+    }
+    map['note'] = Variable<String>(note);
+    return map;
+  }
+
+  BodyLogsCompanion toCompanion(bool nullToAbsent) {
+    return BodyLogsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      day: Value(day),
+      weight: weight == null && nullToAbsent
+          ? const Value.absent()
+          : Value(weight),
+      bodyFat: bodyFat == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bodyFat),
+      waist: waist == null && nullToAbsent
+          ? const Value.absent()
+          : Value(waist),
+      chest: chest == null && nullToAbsent
+          ? const Value.absent()
+          : Value(chest),
+      hips: hips == null && nullToAbsent ? const Value.absent() : Value(hips),
+      arms: arms == null && nullToAbsent ? const Value.absent() : Value(arms),
+      note: Value(note),
+    );
+  }
+
+  factory BodyLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BodyLog(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      day: serializer.fromJson<String>(json['day']),
+      weight: serializer.fromJson<double?>(json['weight']),
+      bodyFat: serializer.fromJson<double?>(json['bodyFat']),
+      waist: serializer.fromJson<double?>(json['waist']),
+      chest: serializer.fromJson<double?>(json['chest']),
+      hips: serializer.fromJson<double?>(json['hips']),
+      arms: serializer.fromJson<double?>(json['arms']),
+      note: serializer.fromJson<String>(json['note']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'day': serializer.toJson<String>(day),
+      'weight': serializer.toJson<double?>(weight),
+      'bodyFat': serializer.toJson<double?>(bodyFat),
+      'waist': serializer.toJson<double?>(waist),
+      'chest': serializer.toJson<double?>(chest),
+      'hips': serializer.toJson<double?>(hips),
+      'arms': serializer.toJson<double?>(arms),
+      'note': serializer.toJson<String>(note),
+    };
+  }
+
+  BodyLog copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? day,
+    Value<double?> weight = const Value.absent(),
+    Value<double?> bodyFat = const Value.absent(),
+    Value<double?> waist = const Value.absent(),
+    Value<double?> chest = const Value.absent(),
+    Value<double?> hips = const Value.absent(),
+    Value<double?> arms = const Value.absent(),
+    String? note,
+  }) => BodyLog(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    day: day ?? this.day,
+    weight: weight.present ? weight.value : this.weight,
+    bodyFat: bodyFat.present ? bodyFat.value : this.bodyFat,
+    waist: waist.present ? waist.value : this.waist,
+    chest: chest.present ? chest.value : this.chest,
+    hips: hips.present ? hips.value : this.hips,
+    arms: arms.present ? arms.value : this.arms,
+    note: note ?? this.note,
+  );
+  BodyLog copyWithCompanion(BodyLogsCompanion data) {
+    return BodyLog(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      day: data.day.present ? data.day.value : this.day,
+      weight: data.weight.present ? data.weight.value : this.weight,
+      bodyFat: data.bodyFat.present ? data.bodyFat.value : this.bodyFat,
+      waist: data.waist.present ? data.waist.value : this.waist,
+      chest: data.chest.present ? data.chest.value : this.chest,
+      hips: data.hips.present ? data.hips.value : this.hips,
+      arms: data.arms.present ? data.arms.value : this.arms,
+      note: data.note.present ? data.note.value : this.note,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BodyLog(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('day: $day, ')
+          ..write('weight: $weight, ')
+          ..write('bodyFat: $bodyFat, ')
+          ..write('waist: $waist, ')
+          ..write('chest: $chest, ')
+          ..write('hips: $hips, ')
+          ..write('arms: $arms, ')
+          ..write('note: $note')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    day,
+    weight,
+    bodyFat,
+    waist,
+    chest,
+    hips,
+    arms,
+    note,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BodyLog &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.day == this.day &&
+          other.weight == this.weight &&
+          other.bodyFat == this.bodyFat &&
+          other.waist == this.waist &&
+          other.chest == this.chest &&
+          other.hips == this.hips &&
+          other.arms == this.arms &&
+          other.note == this.note);
+}
+
+class BodyLogsCompanion extends UpdateCompanion<BodyLog> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> day;
+  final Value<double?> weight;
+  final Value<double?> bodyFat;
+  final Value<double?> waist;
+  final Value<double?> chest;
+  final Value<double?> hips;
+  final Value<double?> arms;
+  final Value<String> note;
+  final Value<int> rowid;
+  const BodyLogsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.day = const Value.absent(),
+    this.weight = const Value.absent(),
+    this.bodyFat = const Value.absent(),
+    this.waist = const Value.absent(),
+    this.chest = const Value.absent(),
+    this.hips = const Value.absent(),
+    this.arms = const Value.absent(),
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BodyLogsCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    required String day,
+    this.weight = const Value.absent(),
+    this.bodyFat = const Value.absent(),
+    this.waist = const Value.absent(),
+    this.chest = const Value.absent(),
+    this.hips = const Value.absent(),
+    this.arms = const Value.absent(),
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : day = Value(day);
+  static Insertable<BodyLog> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? day,
+    Expression<double>? weight,
+    Expression<double>? bodyFat,
+    Expression<double>? waist,
+    Expression<double>? chest,
+    Expression<double>? hips,
+    Expression<double>? arms,
+    Expression<String>? note,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (day != null) 'day': day,
+      if (weight != null) 'weight': weight,
+      if (bodyFat != null) 'body_fat': bodyFat,
+      if (waist != null) 'waist': waist,
+      if (chest != null) 'chest': chest,
+      if (hips != null) 'hips': hips,
+      if (arms != null) 'arms': arms,
+      if (note != null) 'note': note,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BodyLogsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? day,
+    Value<double?>? weight,
+    Value<double?>? bodyFat,
+    Value<double?>? waist,
+    Value<double?>? chest,
+    Value<double?>? hips,
+    Value<double?>? arms,
+    Value<String>? note,
+    Value<int>? rowid,
+  }) {
+    return BodyLogsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      day: day ?? this.day,
+      weight: weight ?? this.weight,
+      bodyFat: bodyFat ?? this.bodyFat,
+      waist: waist ?? this.waist,
+      chest: chest ?? this.chest,
+      hips: hips ?? this.hips,
+      arms: arms ?? this.arms,
+      note: note ?? this.note,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (weight.present) {
+      map['weight'] = Variable<double>(weight.value);
+    }
+    if (bodyFat.present) {
+      map['body_fat'] = Variable<double>(bodyFat.value);
+    }
+    if (waist.present) {
+      map['waist'] = Variable<double>(waist.value);
+    }
+    if (chest.present) {
+      map['chest'] = Variable<double>(chest.value);
+    }
+    if (hips.present) {
+      map['hips'] = Variable<double>(hips.value);
+    }
+    if (arms.present) {
+      map['arms'] = Variable<double>(arms.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BodyLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('day: $day, ')
+          ..write('weight: $weight, ')
+          ..write('bodyFat: $bodyFat, ')
+          ..write('waist: $waist, ')
+          ..write('chest: $chest, ')
+          ..write('hips: $hips, ')
+          ..write('arms: $arms, ')
+          ..write('note: $note, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -4721,6 +5409,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $HabitLogsTable habitLogs = $HabitLogsTable(this);
   late final $SleepLogsTable sleepLogs = $SleepLogsTable(this);
   late final $MoodLogsTable moodLogs = $MoodLogsTable(this);
+  late final $BodyLogsTable bodyLogs = $BodyLogsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -4734,6 +5423,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     habitLogs,
     sleepLogs,
     moodLogs,
+    bodyLogs,
     settings,
   ];
 }
@@ -7555,6 +8245,340 @@ typedef $$MoodLogsTableProcessedTableManager =
       MoodLog,
       PrefetchHooks Function()
     >;
+typedef $$BodyLogsTableCreateCompanionBuilder = BodyLogsCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  required String day,
+  Value<double?> weight,
+  Value<double?> bodyFat,
+  Value<double?> waist,
+  Value<double?> chest,
+  Value<double?> hips,
+  Value<double?> arms,
+  Value<String> note,
+  Value<int> rowid,
+});
+typedef $$BodyLogsTableUpdateCompanionBuilder = BodyLogsCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> day,
+  Value<double?> weight,
+  Value<double?> bodyFat,
+  Value<double?> waist,
+  Value<double?> chest,
+  Value<double?> hips,
+  Value<double?> arms,
+  Value<String> note,
+  Value<int> rowid,
+});
+
+class $$BodyLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $BodyLogsTable> {
+  $$BodyLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get weight => $composableBuilder(
+    column: $table.weight,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get bodyFat => $composableBuilder(
+    column: $table.bodyFat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get waist => $composableBuilder(
+    column: $table.waist,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get chest => $composableBuilder(
+    column: $table.chest,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get hips => $composableBuilder(
+    column: $table.hips,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get arms => $composableBuilder(
+    column: $table.arms,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$BodyLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BodyLogsTable> {
+  $$BodyLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get weight => $composableBuilder(
+    column: $table.weight,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get bodyFat => $composableBuilder(
+    column: $table.bodyFat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get waist => $composableBuilder(
+    column: $table.waist,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get chest => $composableBuilder(
+    column: $table.chest,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get hips => $composableBuilder(
+    column: $table.hips,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get arms => $composableBuilder(
+    column: $table.arms,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BodyLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BodyLogsTable> {
+  $$BodyLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<double> get weight =>
+      $composableBuilder(column: $table.weight, builder: (column) => column);
+
+  GeneratedColumn<double> get bodyFat =>
+      $composableBuilder(column: $table.bodyFat, builder: (column) => column);
+
+  GeneratedColumn<double> get waist =>
+      $composableBuilder(column: $table.waist, builder: (column) => column);
+
+  GeneratedColumn<double> get chest =>
+      $composableBuilder(column: $table.chest, builder: (column) => column);
+
+  GeneratedColumn<double> get hips =>
+      $composableBuilder(column: $table.hips, builder: (column) => column);
+
+  GeneratedColumn<double> get arms =>
+      $composableBuilder(column: $table.arms, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+}
+
+class $$BodyLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BodyLogsTable,
+          BodyLog,
+          $$BodyLogsTableFilterComposer,
+          $$BodyLogsTableOrderingComposer,
+          $$BodyLogsTableAnnotationComposer,
+          $$BodyLogsTableCreateCompanionBuilder,
+          $$BodyLogsTableUpdateCompanionBuilder,
+          (BodyLog, BaseReferences<_$AppDatabase, $BodyLogsTable, BodyLog>),
+          BodyLog,
+          PrefetchHooks Function()
+        > {
+  $$BodyLogsTableTableManager(_$AppDatabase db, $BodyLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BodyLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BodyLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BodyLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> day = const Value.absent(),
+                Value<double?> weight = const Value.absent(),
+                Value<double?> bodyFat = const Value.absent(),
+                Value<double?> waist = const Value.absent(),
+                Value<double?> chest = const Value.absent(),
+                Value<double?> hips = const Value.absent(),
+                Value<double?> arms = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BodyLogsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                day: day,
+                weight: weight,
+                bodyFat: bodyFat,
+                waist: waist,
+                chest: chest,
+                hips: hips,
+                arms: arms,
+                note: note,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String day,
+                Value<double?> weight = const Value.absent(),
+                Value<double?> bodyFat = const Value.absent(),
+                Value<double?> waist = const Value.absent(),
+                Value<double?> chest = const Value.absent(),
+                Value<double?> hips = const Value.absent(),
+                Value<double?> arms = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BodyLogsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                day: day,
+                weight: weight,
+                bodyFat: bodyFat,
+                waist: waist,
+                chest: chest,
+                hips: hips,
+                arms: arms,
+                note: note,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BodyLogsTable, BodyLog>(table),
+                  BaseReferences<_$AppDatabase, $BodyLogsTable, BodyLog>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BodyLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BodyLogsTable,
+      BodyLog,
+      $$BodyLogsTableFilterComposer,
+      $$BodyLogsTableOrderingComposer,
+      $$BodyLogsTableAnnotationComposer,
+      $$BodyLogsTableCreateCompanionBuilder,
+      $$BodyLogsTableUpdateCompanionBuilder,
+      (BodyLog, BaseReferences<_$AppDatabase, $BodyLogsTable, BodyLog>),
+      BodyLog,
+      PrefetchHooks Function()
+    >;
 typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
   required String key,
   required String value,
@@ -7707,6 +8731,8 @@ class $AppDatabaseManager {
       $$SleepLogsTableTableManager(_db, _db.sleepLogs);
   $$MoodLogsTableTableManager get moodLogs =>
       $$MoodLogsTableTableManager(_db, _db.moodLogs);
+  $$BodyLogsTableTableManager get bodyLogs =>
+      $$BodyLogsTableTableManager(_db, _db.bodyLogs);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
 }

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import 'tables/body.dart';
 import 'tables/common.dart';
 import 'tables/habits.dart';
 import 'tables/mood.dart';
@@ -10,13 +11,13 @@ import 'tables/tasks.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [TaskLists, Tasks, Subtasks, Habits, HabitLogs, SleepLogs, MoodLogs, Settings])
+@DriftDatabase(tables: [TaskLists, Tasks, Subtasks, Habits, HabitLogs, SleepLogs, MoodLogs, BodyLogs, Settings])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
       : super(executor ?? driftDatabase(name: 'habit_tracker'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -25,6 +26,8 @@ class AppDatabase extends _$AppDatabase {
           if (from < 2) await m.createTable(sleepLogs);
           // v3 added mood and journal entries.
           if (from < 3) await m.createTable(moodLogs);
+          // v4 added body measurements.
+          if (from < 4) await m.createTable(bodyLogs);
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
