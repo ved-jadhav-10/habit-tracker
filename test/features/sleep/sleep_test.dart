@@ -125,6 +125,9 @@ void main() {
     await db.customStatement('DROP TABLE mood_logs');
     await db.customStatement('DROP TABLE body_logs');
     await db.customStatement('DROP TABLE events');
+    for (final t in ['saved_meal_items', 'saved_meals', 'food_logs', 'foods']) {
+      await db.customStatement('DROP TABLE $t');
+    }
     await db.customStatement('PRAGMA user_version = 1');
     await db.close();
 
