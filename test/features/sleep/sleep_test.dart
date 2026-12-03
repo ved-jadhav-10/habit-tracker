@@ -113,7 +113,7 @@ void main() {
     });
   });
 
-  test('an existing v1 database upgrades to v2 and keeps its data', () async {
+  test('an existing v1 database upgrades to the latest version and keeps its data', () async {
     final dir = await Directory.systemTemp.createTemp('habit_migration');
     addTearDown(() => dir.delete(recursive: true));
     final file = File('${dir.path}/app.db');
@@ -122,6 +122,7 @@ void main() {
     var db = AppDatabase(NativeDatabase(file));
     await db.into(db.tasks).insert(TasksCompanion.insert(title: 'survives upgrade'));
     await db.customStatement('DROP TABLE sleep_logs');
+    await db.customStatement('DROP TABLE mood_logs');
     await db.customStatement('PRAGMA user_version = 1');
     await db.close();
 
