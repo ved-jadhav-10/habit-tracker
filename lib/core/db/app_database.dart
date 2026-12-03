@@ -7,6 +7,7 @@ import 'tables/common.dart';
 import 'tables/events.dart';
 import 'tables/food.dart';
 import 'tables/habits.dart';
+import 'tables/life.dart';
 import 'tables/mood.dart';
 import 'tables/settings.dart';
 import 'tables/sleep.dart';
@@ -15,13 +16,13 @@ import 'tables/workouts.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [TaskLists, Tasks, Subtasks, Habits, HabitLogs, SleepLogs, MoodLogs, BodyLogs, Events, Foods, FoodLogs, SavedMeals, SavedMealItems, Exercises, Routines, RoutineExercises, WorkoutSessions, WorkoutSets, Settings])
+@DriftDatabase(tables: [TaskLists, Tasks, Subtasks, Habits, HabitLogs, SleepLogs, MoodLogs, BodyLogs, Events, Foods, FoodLogs, SavedMeals, SavedMealItems, Exercises, Routines, RoutineExercises, WorkoutSessions, WorkoutSets, Goals, GoalMilestones, Transactions, Books, WatchItems, Settings])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
       : super(executor ?? driftDatabase(name: 'habit_tracker'));
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -48,6 +49,14 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(routineExercises);
             await m.createTable(workoutSessions);
             await m.createTable(workoutSets);
+          }
+          // v8 added goals, finance, books and the watchlist.
+          if (from < 8) {
+            await m.createTable(goals);
+            await m.createTable(goalMilestones);
+            await m.createTable(transactions);
+            await m.createTable(books);
+            await m.createTable(watchItems);
           }
         },
         beforeOpen: (details) async {
