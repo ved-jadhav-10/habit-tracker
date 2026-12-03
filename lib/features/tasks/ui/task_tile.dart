@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
@@ -6,6 +8,7 @@ import '../../../core/db/tables/tasks.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/typography.dart';
 import '../../../core/utils/dates.dart';
+import '../../../core/utils/today_provider.dart';
 import '../../../core/widgets/n_checkbox.dart';
 import '../../../core/widgets/tag_chip.dart';
 import '../providers.dart';
@@ -34,7 +37,7 @@ class TaskTile extends ConsumerWidget {
     final subs = ref.watch(subtasksProvider(task.id)).value ?? const [];
     final subsDone = subs.where((s) => s.done).length;
 
-    return InkWell(
+    final tile = InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
@@ -89,6 +92,41 @@ class TaskTile extends ConsumerWidget {
           ],
         ),
       ),
+    );
+
+    final repo = ref.read(taskRepositoryProvider);
+    final DateTime todayDate = today ?? ref.read(todayProvider);
+    SlidableAction action(String label, IconData icon, TagColor color, VoidCallback onPressed) => SlidableAction(
+          onPressed: (_) => onPressed(),
+          backgroundColor: c.tag(color).background,
+          foregroundColor: c.tag(color).foreground,
+          icon: icon,
+          label: label,
+        );
+
+    // Swipe right to complete; swipe left to push it to tomorrow or the backlog.
+    return Slidable(
+      key: ValueKey(task.id),
+      startActionPane: ActionPane(
+        motion: const DrawerMotion(),
+        extentRatio: 0.25,
+        children: [
+          action(done ? 'Undo' : 'Done', done ? LucideIcons.undo2 : LucideIcons.check, TagColor.green,
+              () => repo.setStatus(task.id, done ? TaskStatus.todo : TaskStatus.done)),
+        ],
+      ),
+      endActionPane: done
+          ? null
+          : ActionPane(
+              motion: const DrawerMotion(),
+              extentRatio: 0.5,
+              children: [
+                action('Tomorrow', LucideIcons.calendarArrowUp, TagColor.blue,
+                    () => repo.schedule(task.id, dayKey(todayDate.add(const Duration(days: 1))))),
+                action('Someday', LucideIcons.inbox, TagColor.gray, () => repo.schedule(task.id, null)),
+              ],
+            ),
+      child: tile,
     );
   }
 }
