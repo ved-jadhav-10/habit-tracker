@@ -74,6 +74,9 @@ void main() {
   });
 
   testWidgets('quick add creates a task for today', (tester) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final container = await pumpToday(tester);
 
     await tester.enterText(find.byType(TextField), 'Buy bread');
