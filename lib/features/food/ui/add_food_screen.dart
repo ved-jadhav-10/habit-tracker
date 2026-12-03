@@ -10,6 +10,7 @@ import '../data/food_repository.dart';
 import '../domain/nutrition.dart';
 import '../domain/open_food_facts.dart';
 import '../providers.dart';
+import 'barcode_scanner_screen.dart';
 import 'food_form_sheet.dart';
 import 'serving_sheet.dart';
 
@@ -79,6 +80,40 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
     if (food != null && mounted) await _logFood(food);
   }
 
+  Future<void> _scan() async {
+    final code = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const BarcodeScannerScreen()),
+    );
+    if (code == null || !mounted) return;
+    final repo = ref.read(foodRepositoryProvider);
+
+    // A food you've scanned before is already stored locally.
+    final foods = await repo.watchFoods().first;
+    final known = foods.where((f) => f.barcode == code).firstOrNull;
+    if (known != null) {
+      if (mounted) await _logFood(known);
+      return;
+    }
+
+    setState(() {
+      _searching = true;
+      _error = null;
+    });
+    try {
+      final product = await ref.read(openFoodFactsProvider).byBarcode(code);
+      if (!mounted) return;
+      if (product == null) {
+        setState(() => _error = 'Barcode $code is not in the food database. You can create it as a new food.');
+      } else {
+        await _logOnline(product);
+      }
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Could not reach the food database. Check your connection.');
+    } finally {
+      if (mounted) setState(() => _searching = false);
+    }
+  }
+
   Future<void> _logMeal(SavedMealWithItems saved) async {
     await ref.read(foodRepositoryProvider).logSavedMeal(day: widget.day, meal: widget.meal, saved: saved);
     if (mounted) Navigator.pop(context);
@@ -107,6 +142,11 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
               decoration: InputDecoration(
                 hintText: 'Search foods',
                 prefixIcon: Icon(LucideIcons.search, size: 18, color: c.muted),
+                suffixIcon: IconButton(
+                  tooltip: 'Scan a barcode',
+                  icon: Icon(LucideIcons.scanBarcode, size: 20, color: c.text),
+                  onPressed: _scan,
+                ),
               ),
             ),
           ),
