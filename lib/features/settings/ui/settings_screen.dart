@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/providers.dart';
+import '../../../core/notifications/providers.dart';
 import '../../../core/services/backup_actions.dart';
 import '../../../core/services/backup_service.dart';
 import '../../../core/settings/app_settings.dart';
@@ -13,6 +14,7 @@ import '../../../core/widgets/choice_chips.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/sub_page_scaffold.dart';
 import '../../onboarding/ui/onboarding_screen.dart';
+import '../../schedule/domain/event_logic.dart' show formatMinutes;
 import '../../track/modules.dart';
 import '../../workouts/domain/rest_timer.dart';
 import '../../workouts/providers.dart';
@@ -27,6 +29,8 @@ class SettingsScreen extends ConsumerWidget {
     final hidden = ref.watch(hiddenModulesProvider);
     final sleepGoal = ref.watch(sleepGoalProvider);
     final restSeconds = ref.watch(restSecondsProvider);
+    final eventLead = ref.watch(eventLeadProvider);
+    final checkIn = ref.watch(checkInProvider);
     final settings = ref.read(settingsRepositoryProvider);
 
     Future<void> setHidden(String id, bool visible) {
@@ -71,6 +75,51 @@ class SettingsScreen extends ConsumerWidget {
             labelOf: restLabel,
             onTap: (s) => settings.set('rest_seconds', '$s'),
           ),
+        ),
+        _section(context, 'Reminders'),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+          child: Text('Before timed events and tasks. Habit reminders are set on each habit.',
+              style: AppText.small.copyWith(color: c.muted)),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: ChoiceChips<int>(
+            options: eventLeadOptions,
+            selected: {eventLead},
+            labelOf: eventLeadLabel,
+            onTap: (m) => settings.set('event_reminder', '$m'),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 8, 0),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Daily check-in', style: AppText.bodyMedium.copyWith(color: c.text)),
+                Text('A nudge to log your mood, sleep and habits.', style: AppText.small.copyWith(color: c.muted)),
+              ]),
+            ),
+            OutlinedButton(
+              onPressed: () async {
+                final current = checkIn ?? 21 * 60;
+                final picked = await showTimePicker(
+                  context: context,
+                  initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60),
+                );
+                if (picked != null) await settings.set('checkin_minutes', '${picked.hour * 60 + picked.minute}');
+              },
+              child: Text(checkIn == null ? 'Off' : formatMinutes(checkIn), style: AppText.bodyMedium.copyWith(color: c.text)),
+            ),
+            if (checkIn != null)
+              IconButton(
+                tooltip: 'Turn off check-in',
+                icon: Icon(LucideIcons.x, size: 16, color: c.muted),
+                onPressed: () => settings.remove('checkin_minutes'),
+              )
+            else
+              const SizedBox(width: 12),
+          ]),
         ),
         _section(context, 'Track pages'),
         Padding(
