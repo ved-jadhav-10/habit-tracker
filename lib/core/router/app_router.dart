@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/habits/ui/habit_detail_screen.dart';
 import '../../features/habits/ui/habits_screen.dart';
 import '../../features/insights/ui/insights_screen.dart';
+import '../../features/mood/ui/mood_screen.dart';
 import '../../features/sleep/ui/sleep_screen.dart';
 import '../../features/plan/ui/plan_screen.dart';
 import '../../features/today/ui/today_screen.dart';
@@ -24,6 +25,10 @@ final appRouter = GoRouter(
               path: '/track',
               builder: (_, _) => const TrackScreen(),
               routes: [
+                GoRoute(
+                  path: 'mood',
+                  builder: (_, _) => const MoodScreen(),
+                ),
                 GoRoute(
                   path: 'sleep',
                   builder: (_, _) => const SleepScreen(),
