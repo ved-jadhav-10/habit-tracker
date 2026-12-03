@@ -12,17 +12,18 @@ import 'tables/mood.dart';
 import 'tables/settings.dart';
 import 'tables/sleep.dart';
 import 'tables/tasks.dart';
+import 'tables/timers.dart';
 import 'tables/workouts.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [TaskLists, Tasks, Subtasks, Habits, HabitLogs, SleepLogs, MoodLogs, BodyLogs, Events, Foods, FoodLogs, SavedMeals, SavedMealItems, Exercises, Routines, RoutineExercises, WorkoutSessions, WorkoutSets, Goals, GoalMilestones, Transactions, Books, WatchItems, Settings])
+@DriftDatabase(tables: [TaskLists, Tasks, Subtasks, Habits, HabitLogs, SleepLogs, MoodLogs, BodyLogs, Events, Foods, FoodLogs, SavedMeals, SavedMealItems, Exercises, Routines, RoutineExercises, WorkoutSessions, WorkoutSets, Goals, GoalMilestones, Transactions, Books, WatchItems, Fasts, FocusSessions, Settings])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
       : super(executor ?? driftDatabase(name: 'habit_tracker'));
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -57,6 +58,11 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(transactions);
             await m.createTable(books);
             await m.createTable(watchItems);
+          }
+          // v9 added the fasting and focus timers.
+          if (from < 9) {
+            await m.createTable(fasts);
+            await m.createTable(focusSessions);
           }
         },
         beforeOpen: (details) async {

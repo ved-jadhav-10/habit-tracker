@@ -126,7 +126,7 @@ void main() {
     await db.customStatement('DROP TABLE body_logs');
     await db.customStatement('DROP TABLE events');
     for (final t in [
-      'watch_items', 'books', 'transactions', 'goal_milestones', 'goals',
+      'focus_sessions', 'fasts', 'watch_items', 'books', 'transactions', 'goal_milestones', 'goals',
       'workout_sets', 'workout_sessions', 'routine_exercises', 'routines', 'exercises',
       'saved_meal_items', 'saved_meals', 'food_logs', 'foods',
     ]) {
