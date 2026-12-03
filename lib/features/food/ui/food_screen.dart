@@ -143,11 +143,14 @@ class _Summary extends StatelessWidget {
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(whole(total.kcal), style: AppText.monoLarge.copyWith(color: c.text)),
             const SizedBox(width: 6),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 3),
-              child: Text('of ${whole(goals.kcal)} kcal', style: AppText.small.copyWith(color: c.muted)),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 3),
+                child: Text('of ${whole(goals.kcal)} kcal',
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.small.copyWith(color: c.muted)),
+              ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             Padding(
               padding: const EdgeInsets.only(bottom: 3),
               child: Text(

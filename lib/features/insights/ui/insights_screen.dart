@@ -58,7 +58,10 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 8, 8),
             child: Row(children: [
-              ChoiceChips<bool>(
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: ChoiceChips<bool>(
                 options: const [false, true],
                 selected: {_month},
                 labelOf: (m) => m ? 'Month' : 'Week',
@@ -66,8 +69,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   _month = m;
                   _offset = 0;
                 }),
+                  ),
+                ),
               ),
-              const Spacer(),
               IconButton(
                 tooltip: _month ? 'Previous month' : 'Previous week',
                 icon: Icon(LucideIcons.chevronLeft, size: 18, color: c.muted),
