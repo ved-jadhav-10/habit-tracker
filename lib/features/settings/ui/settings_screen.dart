@@ -12,6 +12,7 @@ import '../../../core/theme/typography.dart';
 import '../../../core/widgets/choice_chips.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/sub_page_scaffold.dart';
+import '../../onboarding/ui/onboarding_screen.dart';
 import '../../track/modules.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -22,6 +23,7 @@ class SettingsScreen extends ConsumerWidget {
     final c = context.colors;
     final mode = ref.watch(themeModeProvider);
     final hidden = ref.watch(hiddenModulesProvider);
+    final sleepGoal = ref.watch(sleepGoalProvider);
     final settings = ref.read(settingsRepositoryProvider);
 
     Future<void> setHidden(String id, bool visible) {
@@ -45,6 +47,16 @@ class SettingsScreen extends ConsumerWidget {
               ThemeMode.dark => 'Dark',
             },
             onTap: (m) => settings.set('theme_mode', m.name),
+          ),
+        ),
+        _section(context, 'Sleep goal'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: ChoiceChips<double>(
+            options: sleepGoalOptions,
+            selected: {sleepGoal},
+            labelOf: sleepGoalLabel,
+            onTap: (h) => settings.set('sleep_goal', '$h'),
           ),
         ),
         _section(context, 'Track pages'),
