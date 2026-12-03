@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_bg">#202020</color>
+    <color name="widget_border">#2F2F2F</color>
+    <color name="widget_text">#CFCFCF</color>
+    <color name="widget_muted">#9B9B9B</color>
+</resources>

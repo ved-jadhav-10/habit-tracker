@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_widget_name">Today</string>
+    <string name="today_widget_description">Habits done, tasks left and what is next today.</string>
+</resources>

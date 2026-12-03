@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/home_widget/home_widget_sync.dart';
 import 'core/notifications/reminder_sync.dart';
 import 'core/router/app_router.dart';
 import 'core/settings/app_settings.dart';
@@ -48,7 +49,7 @@ class _AppState extends ConsumerState<App> {
       darkTheme: darkTheme,
       themeMode: themeMode,
       routerConfig: appRouter,
-      builder: (context, child) => ReminderSync(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => ReminderSync(child: HomeWidgetSync(child: child ?? const SizedBox.shrink())),
     );
   }
 }
