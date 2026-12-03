@@ -13,6 +13,7 @@ import '../../body/domain/body_logic.dart';
 import '../domain/workout_logic.dart';
 import '../providers.dart';
 import 'exercise_picker.dart';
+import 'rest_bar.dart';
 
 /// Log a workout live (when in progress) or review a finished one.
 class SessionScreen extends ConsumerWidget {
@@ -35,6 +36,7 @@ class SessionScreen extends ConsumerWidget {
 
     Future<void> finish() async {
       final done = entries.where((e) => e.set.done).length;
+      ref.read(restTimerProvider.notifier).stop();
       await repo.finishSession(sessionId);
       if (context.mounted) {
         Navigator.pop(context);
@@ -56,6 +58,7 @@ class SessionScreen extends ConsumerWidget {
         ),
       );
       if (ok == true) {
+        ref.read(restTimerProvider.notifier).stop();
         await repo.deleteSession(sessionId);
         if (context.mounted) Navigator.pop(context);
       }
@@ -67,6 +70,7 @@ class SessionScreen extends ConsumerWidget {
     }
 
     return Scaffold(
+      bottomNavigationBar: live ? const RestBar() : null,
       appBar: AppBar(
         title: Text(session.name),
         actions: [
@@ -281,6 +285,8 @@ class _SetRowState extends ConsumerState<_SetRow> {
           value: done,
           onChanged: (v) async {
             await _save(done: v);
+            final rest = ref.read(restSecondsProvider);
+            if (v && !_cardio && rest > 0) ref.read(restTimerProvider.notifier).start(rest);
             if (v) _checkRecord();
             if (!v && _record) setState(() => _record = false);
           },

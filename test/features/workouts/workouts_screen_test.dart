@@ -67,6 +67,9 @@ void main() {
     await tester.pump();
     await tester.tap(find.byType(NCheckbox).first);
     await settle(tester);
+    expect(find.text('Rest'), findsOneWidget); // the rest timer starts after a ticked set
+    await tester.tap(find.text('+15'));
+    await tester.pump();
 
     await tester.tap(find.text('Finish'));
     await settle(tester);

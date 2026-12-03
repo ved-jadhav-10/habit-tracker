@@ -14,6 +14,8 @@ import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/sub_page_scaffold.dart';
 import '../../onboarding/ui/onboarding_screen.dart';
 import '../../track/modules.dart';
+import '../../workouts/domain/rest_timer.dart';
+import '../../workouts/providers.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -24,6 +26,7 @@ class SettingsScreen extends ConsumerWidget {
     final mode = ref.watch(themeModeProvider);
     final hidden = ref.watch(hiddenModulesProvider);
     final sleepGoal = ref.watch(sleepGoalProvider);
+    final restSeconds = ref.watch(restSecondsProvider);
     final settings = ref.read(settingsRepositoryProvider);
 
     Future<void> setHidden(String id, bool visible) {
@@ -57,6 +60,16 @@ class SettingsScreen extends ConsumerWidget {
             selected: {sleepGoal},
             labelOf: sleepGoalLabel,
             onTap: (h) => settings.set('sleep_goal', '$h'),
+          ),
+        ),
+        _section(context, 'Rest between sets'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: ChoiceChips<int>(
+            options: restOptions,
+            selected: {restSeconds},
+            labelOf: restLabel,
+            onTap: (s) => settings.set('rest_seconds', '$s'),
           ),
         ),
         _section(context, 'Track pages'),
