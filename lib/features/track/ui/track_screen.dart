@@ -17,6 +17,7 @@ class _Module {
 /// Pages you can open from Track. Each new feature adds a row here.
 const _modules = [
   _Module('Habits', 'Daily routines, streaks and history', LucideIcons.circleCheck, '/track/habits'),
+  _Module('Food', 'Meals, calories and macros', LucideIcons.utensils, '/track/food'),
   _Module('Sleep', 'Bedtime, wake time and quality', LucideIcons.bed, '/track/sleep'),
   _Module('Mood & Journal', 'How the days feel, plus a journal', LucideIcons.smile, '/track/mood'),
   _Module('Body', 'Weight and measurements', LucideIcons.scale, '/track/body'),

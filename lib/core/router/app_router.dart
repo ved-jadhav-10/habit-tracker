@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/body/ui/body_screen.dart';
+import '../../features/food/ui/food_screen.dart';
 import '../../features/habits/ui/habit_detail_screen.dart';
 import '../../features/habits/ui/habits_screen.dart';
 import '../../features/insights/ui/insights_screen.dart';
@@ -26,6 +27,10 @@ final appRouter = GoRouter(
               path: '/track',
               builder: (_, _) => const TrackScreen(),
               routes: [
+                GoRoute(
+                  path: 'food',
+                  builder: (_, _) => const FoodScreen(),
+                ),
                 GoRoute(
                   path: 'body',
                   builder: (_, _) => const BodyScreen(),
