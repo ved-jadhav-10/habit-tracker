@@ -20,6 +20,7 @@ import '../../habits/ui/habit_tile.dart';
 import '../../tasks/providers.dart';
 import 'mood_card.dart';
 import 'today_cards.dart';
+import '../../tasks/ui/plan_my_day_sheet.dart';
 import '../../tasks/ui/quick_add_task.dart';
 import '../../tasks/ui/task_tile.dart';
 
@@ -84,6 +85,7 @@ class TodayScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           ToggleSection(
             title: 'Tasks',
+            trailing: const PlanMyDayButton(),
             child: Column(
               children: [
                 for (final t in tasks) TaskTile(task: t, today: today),

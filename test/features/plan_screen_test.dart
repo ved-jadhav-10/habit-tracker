@@ -82,4 +82,50 @@ void main() {
 
     await finish(tester);
   });
+
+  Future<void> settle(WidgetTester tester) async {
+    await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 60)));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('plan my day moves picked backlog tasks to today', (tester) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await repo.create(title: 'Learn guitar');
+      await repo.create(title: 'Clean garage');
+    });
+    await pumpPlan(tester);
+
+    await tester.tap(find.text('Plan my day'));
+    await settle(tester);
+    expect(find.text('Pick some tasks'), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Learn guitar')));
+    await tester.pump();
+    await tester.tap(find.text('Add 1 to today'));
+    await settle(tester);
+
+    final tasks = (await tester.runAsync(() => repo.watchAll().first))!;
+    expect(tasks.firstWhere((t) => t.title == 'Learn guitar').day, '2026-12-02');
+    expect(tasks.firstWhere((t) => t.title == 'Clean garage').day, isNull);
+    await finish(tester);
+  });
+
+  testWidgets('swiping a task left pushes it to tomorrow', (tester) async {
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => repo.create(title: 'Gym bag', day: '2026-12-02'));
+    await pumpPlan(tester);
+
+    await tester.drag(find.text('Gym bag'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tomorrow'));
+    await settle(tester);
+
+    final tasks = (await tester.runAsync(() => repo.watchAll().first))!;
+    expect(tasks.single.day, '2026-12-03');
+    await finish(tester);
+  });
 }

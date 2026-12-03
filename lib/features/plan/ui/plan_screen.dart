@@ -15,6 +15,7 @@ import '../../../core/widgets/toggle_section.dart';
 import '../../schedule/ui/schedule_view.dart';
 import '../../tasks/domain/task_groups.dart';
 import '../../tasks/providers.dart';
+import '../../tasks/ui/plan_my_day_sheet.dart';
 import '../../tasks/ui/quick_add_task.dart';
 import '../../tasks/ui/task_detail_sheet.dart';
 import '../../tasks/ui/task_tile.dart';
@@ -60,6 +61,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
             ToggleSection(title: 'Overdue (${groups.overdue.length})', child: list(groups.overdue)),
           ToggleSection(
             title: 'Today',
+            trailing: const PlanMyDayButton(),
             child: Column(children: [
               list(groups.today),
               QuickAddTask(day: todayKey),
