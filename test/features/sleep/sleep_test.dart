@@ -124,6 +124,7 @@ void main() {
     await db.customStatement('DROP TABLE sleep_logs');
     await db.customStatement('DROP TABLE mood_logs');
     await db.customStatement('DROP TABLE body_logs');
+    await db.customStatement('DROP TABLE events');
     await db.customStatement('PRAGMA user_version = 1');
     await db.close();
 
