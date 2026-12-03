@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
+import '../../../core/settings/app_settings.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/typography.dart';
 import '../../../core/utils/dates.dart';
@@ -17,8 +18,6 @@ import '../domain/sleep_logic.dart';
 import '../providers.dart';
 import 'sleep_form_sheet.dart';
 
-/// Hours of sleep the app aims for until goals become configurable.
-const sleepGoalHours = 8.0;
 
 class SleepScreen extends ConsumerWidget {
   const SleepScreen({super.key});
@@ -30,7 +29,8 @@ class SleepScreen extends ConsumerWidget {
     final logs = ref.watch(recentSleepProvider).value ?? const <SleepLog>[];
     final lastWeekFrom = dayKey(today.subtract(const Duration(days: 6)));
     final week = logs.where((l) => l.day.compareTo(lastWeekFrom) >= 0).toList();
-    final stats = computeSleepStats(week, goalHours: sleepGoalHours);
+    final goal = ref.watch(sleepGoalProvider);
+    final stats = computeSleepStats(week, goalHours: goal);
     final tonight = logs.where((l) => l.day == dayKey(today)).firstOrNull;
 
     return SubPageScaffold(
@@ -40,7 +40,7 @@ class SleepScreen extends ConsumerWidget {
         label: Text(tonight == null ? 'Log last night' : 'Edit last night'),
       ),
       children: [
-        const PageHeader(title: 'Sleep', icon: LucideIcons.bed, subtitle: 'Goal: 8 hours a night'),
+        PageHeader(title: 'Sleep', icon: LucideIcons.bed, subtitle: 'Goal: ${formatHours(goal)} a night'),
         if (stats.nights == 0)
           const EmptyState(
             icon: LucideIcons.moon,
@@ -74,6 +74,7 @@ class SleepScreen extends ConsumerWidget {
           for (final log in logs.take(14))
             _NightRow(
               log: log,
+              goal: goal,
               onTap: () => showSleepForm(context, day: parseDay(log.day), existing: log),
             ),
         ],
@@ -83,15 +84,16 @@ class SleepScreen extends ConsumerWidget {
 }
 
 class _NightRow extends StatelessWidget {
-  const _NightRow({required this.log, required this.onTap});
+  const _NightRow({required this.log, required this.goal, required this.onTap});
   final SleepLog log;
+  final double goal;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final hours = sleepHours(log);
-    final onGoal = hours >= sleepGoalHours;
+    final onGoal = hours >= goal;
     return InkWell(
       onTap: onTap,
       child: Padding(

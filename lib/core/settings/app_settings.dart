@@ -18,3 +18,9 @@ final hiddenModulesProvider = Provider<Set<String>>((ref) {
   final s = ref.watch(settingsProvider).value ?? const {};
   return (s['hidden_modules'] ?? '').split(',').where((m) => m.isNotEmpty).toSet();
 });
+
+/// Hours of sleep to aim for each night.
+final sleepGoalProvider = Provider<double>((ref) {
+  final s = ref.watch(settingsProvider).value ?? const {};
+  return settingDouble(s, 'sleep_goal', 8);
+});

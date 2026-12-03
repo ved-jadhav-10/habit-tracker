@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/app_database.dart';
+import '../../core/settings/app_settings.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/today_provider.dart';
 import '../body/providers.dart';
@@ -48,6 +49,7 @@ final insightsProvider = Provider.family<PeriodInsights, PeriodKey>((ref, key) {
     food: ref.watch(_foodRangeProvider(key)).value ?? const [],
     body: ref.watch(bodyLogsProvider).value ?? const [],
     sessions: ref.watch(recentSessionsProvider).value ?? const [],
+    sleepGoal: ref.watch(sleepGoalProvider),
   );
 });
 
