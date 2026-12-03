@@ -19,6 +19,7 @@ import '../../habits/ui/habit_form_sheet.dart';
 import '../../habits/ui/habit_tile.dart';
 import '../../tasks/providers.dart';
 import 'mood_card.dart';
+import 'quick_add_sheet.dart';
 import 'today_cards.dart';
 import '../../tasks/ui/plan_my_day_sheet.dart';
 import '../../tasks/ui/quick_add_task.dart';
@@ -42,58 +43,62 @@ class TodayScreen extends ConsumerWidget {
     final total = habits.length + tasks.length;
     final done = habitsDone + tasksDone;
 
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
-        children: [
-          PageHeader(
-            title: 'Today',
-            icon: LucideIcons.sun,
-            subtitle: DateFormat('EEEE, d MMMM').format(today),
-            trailing: IconButton(
-              tooltip: 'Settings',
-              icon: Icon(LucideIcons.settings, size: 20, color: context.colors.muted),
-              onPressed: () => context.push('/settings'),
+    return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Add',
+        onPressed: () => showQuickAdd(context),
+        child: const Icon(LucideIcons.plus),
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 96),
+          children: [
+            PageHeader(
+              title: 'Today',
+              icon: LucideIcons.sun,
+              subtitle: DateFormat('EEEE, d MMMM').format(today),
+              trailing: IconButton(
+                tooltip: 'Settings',
+                icon: Icon(LucideIcons.settings, size: 20, color: context.colors.muted),
+                onPressed: () => context.push('/settings'),
+              ),
             ),
-          ),
-          if (total > 0) _Score(done: done, total: total),
-          MoodCard(day: key),
-          const TodayTimersCard(),
-          TodayWorkoutCard(today: today),
-          TodayFoodCard(day: key),
-          TodaySleepCard(today: today),
-          TodayEvents(day: today),
-          ToggleSection(
-            title: 'Habits',
-            trailing: _AddButton(label: 'Add habit', onTap: () => showHabitForm(context)),
-            child: habits.isEmpty
-                ? const EmptyState(
-                    icon: LucideIcons.circleCheck,
-                    message: 'No habits for today.\nTap + to add one.',
-                  )
-                : Column(
-                    children: [
-                      for (final h in habits)
-                        HabitTile(
-                          habit: h,
-                          day: today,
-                          onTap: () => showHabitForm(context, habit: h),
-                        ),
-                    ],
-                  ),
-          ),
-          const SizedBox(height: 8),
-          ToggleSection(
-            title: 'Tasks',
-            trailing: const PlanMyDayButton(),
-            child: Column(
-              children: [
-                for (final t in tasks) TaskTile(task: t, today: today),
-                QuickAddTask(day: key),
-              ],
+            if (total > 0) _Score(done: done, total: total),
+            MoodCard(day: key),
+            const TodayTimersCard(),
+            TodayWorkoutCard(today: today),
+            TodayFoodCard(day: key),
+            TodaySleepCard(today: today),
+            TodayEvents(day: today),
+            ToggleSection(
+              title: 'Habits',
+              trailing: _AddButton(label: 'Add habit', onTap: () => showHabitForm(context)),
+              child: habits.isEmpty
+                  ? const EmptyState(icon: LucideIcons.circleCheck, message: 'No habits for today.\nTap + to add one.')
+                  : Column(
+                      children: [
+                        for (final h in habits)
+                          HabitTile(
+                            habit: h,
+                            day: today,
+                            onTap: () => showHabitForm(context, habit: h),
+                          ),
+                      ],
+                    ),
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            ToggleSection(
+              title: 'Tasks',
+              trailing: const PlanMyDayButton(),
+              child: Column(
+                children: [
+                  for (final t in tasks) TaskTile(task: t, today: today),
+                  QuickAddTask(day: key),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

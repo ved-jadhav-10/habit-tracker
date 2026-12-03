@@ -52,6 +52,9 @@ void main() {
   });
 
   testWidgets('ticking a habit logs it and updates the score', (tester) async {
+    tester.view.physicalSize = const Size(800, 2400); // keep the + button clear of the rows
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     late String habitId;
     await tester.runAsync(() async {
       habitId = (await _Seed.habitAndTask(db)).id;
@@ -88,6 +91,35 @@ void main() {
         () => container.read(taskRepositoryProvider).watchForDay('2026-12-02').first);
     expect(tasks!.single.title, 'Buy bread');
     expect(find.text('Buy bread'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 20)));
+  });
+
+  testWidgets('the + menu adds a task and hides switched-off pages', (tester) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => db.into(db.settings).insert(SettingsCompanion.insert(key: 'hidden_modules', value: 'finance')));
+    final container = await pumpToday(tester);
+    await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 50)));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mood'), findsOneWidget);
+    expect(find.text('Expense'), findsNothing);
+
+    await tester.tap(find.text('Task'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'What needs doing?'), 'Water plants');
+    await tester.tap(find.text('Add').last);
+    await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 100)));
+    await tester.pumpAndSettle();
+
+    final tasks = await tester.runAsync(
+        () => container.read(taskRepositoryProvider).watchForDay('2026-12-02').first);
+    expect(tasks!.single.title, 'Water plants');
 
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 20)));
