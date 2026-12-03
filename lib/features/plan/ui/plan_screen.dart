@@ -8,20 +8,29 @@ import '../../../core/theme/colors.dart';
 import '../../../core/theme/typography.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/today_provider.dart';
+import '../../../core/widgets/choice_chips.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/page_header.dart';
 import '../../../core/widgets/toggle_section.dart';
+import '../../schedule/ui/schedule_view.dart';
 import '../../tasks/domain/task_groups.dart';
 import '../../tasks/providers.dart';
 import '../../tasks/ui/quick_add_task.dart';
 import '../../tasks/ui/task_detail_sheet.dart';
 import '../../tasks/ui/task_tile.dart';
 
-class PlanScreen extends ConsumerWidget {
+class PlanScreen extends ConsumerStatefulWidget {
   const PlanScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PlanScreen> createState() => _PlanScreenState();
+}
+
+class _PlanScreenState extends ConsumerState<PlanScreen> {
+  bool _schedule = false;
+
+  @override
+  Widget build(BuildContext context) {
     final today = ref.watch(todayProvider);
     final tasks = ref.watch(allTasksProvider).value ?? const <Task>[];
     final groups = groupTasks(tasks, today);
@@ -42,7 +51,11 @@ class PlanScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
-          const PageHeader(title: 'Plan', icon: LucideIcons.calendarDays, subtitle: 'Tasks and to-dos'),
+          const PageHeader(title: 'Plan', icon: LucideIcons.calendarDays, subtitle: 'Tasks, to-dos and schedule'),
+          _PlanSwitch(schedule: _schedule, onChanged: (v) => setState(() => _schedule = v)),
+          if (_schedule)
+            const ScheduleView()
+          else ...[
           if (groups.overdue.isNotEmpty)
             ToggleSection(title: 'Overdue (${groups.overdue.length})', child: list(groups.overdue)),
           ToggleSection(
@@ -73,6 +86,7 @@ class PlanScreen extends ConsumerWidget {
               initiallyOpen: false,
               child: list(groups.done.take(30).toList()),
             ),
+          ],
         ],
       ),
     );
@@ -97,5 +111,27 @@ class PlanScreen extends ConsumerWidget {
       children.add(TaskTile(task: t, today: today, onTap: () => showTaskDetail(context, t)));
     }
     return Column(children: children);
+  }
+}
+
+class _PlanSwitch extends StatelessWidget {
+  const _PlanSwitch({required this.schedule, required this.onChanged});
+  final bool schedule;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: ChoiceChips<bool>(
+          options: const [false, true],
+          selected: {schedule},
+          labelOf: (s) => s ? 'Schedule' : 'Tasks',
+          onTap: onChanged,
+        ),
+      ),
+    );
   }
 }
