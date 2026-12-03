@@ -5,6 +5,8 @@ import '../../core/settings/app_settings.dart';
 import '../../core/utils/dates.dart';
 import '../../core/utils/today_provider.dart';
 import '../body/providers.dart';
+import '../fasting/providers.dart';
+import '../focus/providers.dart';
 import '../food/domain/nutrition.dart';
 import '../food/providers.dart';
 import '../habits/providers.dart';
@@ -30,6 +32,11 @@ final _foodRangeProvider = StreamProvider.family<List<FoodEntry>, PeriodKey>((re
   return ref.watch(foodRepositoryProvider).watchRange(dayKey(range.from), dayKey(range.to));
 });
 
+final _focusRangeProvider = StreamProvider.family<List<FocusSession>, PeriodKey>((ref, key) {
+  final range = periodRange(ref.watch(todayProvider), month: key.month, offset: key.offset);
+  return ref.watch(focusRepositoryProvider).watchRange(dayKey(range.from), dayKey(range.to));
+});
+
 /// Summary of the chosen week or month, rebuilt whenever any underlying data changes.
 final insightsProvider = Provider.family<PeriodInsights, PeriodKey>((ref, key) {
   final today = ref.watch(todayProvider);
@@ -50,6 +57,8 @@ final insightsProvider = Provider.family<PeriodInsights, PeriodKey>((ref, key) {
     body: ref.watch(bodyLogsProvider).value ?? const [],
     sessions: ref.watch(recentSessionsProvider).value ?? const [],
     sleepGoal: ref.watch(sleepGoalProvider),
+    focus: ref.watch(_focusRangeProvider(key)).value ?? const [],
+    fastLog: ref.watch(fastHistoryProvider).value ?? const [],
   );
 });
 

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/typography.dart';
+import '../../../core/utils/clock.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/today_provider.dart';
 import '../../../core/widgets/app_icons.dart';
@@ -157,6 +158,18 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               StatTile(
                 value: insights.weightChange == null ? '-' : '${formatChange(insights.weightChange!)} kg',
                 label: 'Weight change',
+              ),
+            ]),
+          ],
+          if (insights.focusMinutes > 0 || insights.fasts > 0) ...[
+            const SizedBox(height: 16),
+            _heading(context, 'Focus and fasting'),
+            _row(context, [
+              StatTile(value: formatSpan(Duration(minutes: insights.focusMinutes)), label: 'Focused'),
+              StatTile(value: '${insights.fasts}', label: 'Fasts'),
+              StatTile(
+                value: insights.fasts == 0 ? '-' : formatSpan(Duration(minutes: (insights.avgFastHours * 60).round())),
+                label: 'Average fast',
               ),
             ]),
           ],

@@ -2,6 +2,8 @@ import '../../../core/db/app_database.dart';
 import '../../../core/db/tables/tasks.dart';
 import '../../../core/utils/dates.dart';
 import '../../body/domain/body_logic.dart';
+import '../../fasting/domain/fasting_logic.dart';
+import '../../focus/domain/focus_logic.dart';
 import '../../food/domain/nutrition.dart';
 import '../../habits/domain/habit_logic.dart';
 import '../../mood/domain/mood_logic.dart';
@@ -22,6 +24,9 @@ class PeriodInsights {
     required this.kcalDays,
     required this.weightChange,
     required this.topStreaks,
+    this.focusMinutes = 0,
+    this.fasts = 0,
+    this.avgFastHours = 0,
   });
 
   /// The days of the period up to today, oldest first.
@@ -41,6 +46,13 @@ class PeriodInsights {
   final int kcalDays;
   final double? weightChange;
   final List<({Habit habit, Streak streak})> topStreaks;
+
+  /// Minutes of finished focus blocks.
+  final int focusMinutes;
+
+  /// Fasts that ended in the period, and their average length.
+  final int fasts;
+  final double avgFastHours;
 
   double get habitRate => habitScheduled == 0 ? 0 : habitDone / habitScheduled;
 }
@@ -69,6 +81,8 @@ PeriodInsights computeInsights({
   required List<BodyLog> body,
   required List<WorkoutSession> sessions,
   double sleepGoal = 8,
+  List<FocusSession> focus = const [],
+  List<Fast> fastLog = const [],
 }) {
   final last = dateOnly(to).isAfter(dateOnly(today)) ? dateOnly(today) : dateOnly(to);
   final days = dateOnly(from).isAfter(last) ? <DateTime>[] : daysBetween(from, last);
@@ -106,6 +120,9 @@ PeriodInsights computeInsights({
   }
   final kcalTotals = foodByDay.values.where((k) => k > 0).toList();
 
+  final periodFasts = fastLog.where((f) => f.endedAt != null && inRange(dayKey(f.endedAt!))).toList();
+  final fastHours = [for (final f in periodFasts) fastLength(f, f.endedAt!).inMinutes / 60];
+
   final streaks = [
     for (final h in habits) (habit: h, streak: computeStreak(h, allValues[h.id] ?? values[h.id] ?? const {}, today)),
   ]..sort((a, b) => b.streak.current.compareTo(a.streak.current));
@@ -123,6 +140,9 @@ PeriodInsights computeInsights({
     kcalDays: kcalTotals.length,
     weightChange: weightChange(body.where((l) => inRange(l.day)).toList()),
     topStreaks: streaks.where((s) => s.streak.current > 0).take(3).toList(),
+    focusMinutes: totalFocus(focus.where((s) => s.endedAt != null && inRange(s.day))),
+    fasts: periodFasts.length,
+    avgFastHours: fastHours.isEmpty ? 0 : fastHours.reduce((a, b) => a + b) / fastHours.length,
   );
 }
 
