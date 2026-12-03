@@ -29,7 +29,9 @@ class _FoodScreenState extends ConsumerState<FoodScreen> {
 
   void _openAdd(DateTime day, MealType meal) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => AddFoodScreen(day: dayKey(day), meal: meal)),
+      MaterialPageRoute<void>(
+        builder: (_) => AddFoodScreen(day: dayKey(day), meal: meal),
+      ),
     );
   }
 
@@ -39,22 +41,16 @@ class _FoodScreenState extends ConsumerState<FoodScreen> {
       builder: (_) => _NameDialog(initial: 'My ${mealNames[meal]!.toLowerCase()}'),
     );
     if (name == null || name.trim().isEmpty) return;
-    await ref.read(foodRepositoryProvider).saveMeal(
-      name.trim(),
-      [for (final e in items) (food: e.food, servings: e.log.servings)],
-    );
+    await ref.read(foodRepositoryProvider).saveMeal(name.trim(), [
+      for (final e in items) (food: e.food, servings: e.log.servings),
+    ]);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Saved "${name.trim()}"')));
     }
   }
 
   Future<void> _editEntry(FoodEntry e) async {
-    final servings = await showServingSheet(
-      context,
-      food: e.food,
-      initial: e.log.servings,
-      actionLabel: 'Update',
-    );
+    final servings = await showServingSheet(context, food: e.food, initial: e.log.servings, actionLabel: 'Update');
     if (servings != null) {
       await ref.read(foodRepositoryProvider).setServings(e.log.id, servings);
     }
@@ -85,25 +81,27 @@ class _FoodScreenState extends ConsumerState<FoodScreen> {
         const PageHeader(title: 'Food', icon: LucideIcons.utensils, subtitle: 'Meals and macros'),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-          child: Row(children: [
-            IconButton(
-              tooltip: 'Previous day',
-              icon: Icon(LucideIcons.chevronLeft, size: 18, color: c.muted),
-              onPressed: () => shift(-1),
-            ),
-            Expanded(
-              child: Text(
-                isToday ? 'Today' : DateFormat('EEEE, d MMM').format(day),
-                textAlign: TextAlign.center,
-                style: AppText.h3.copyWith(color: c.text),
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: 'Previous day',
+                icon: Icon(LucideIcons.chevronLeft, size: 18, color: c.muted),
+                onPressed: () => shift(-1),
               ),
-            ),
-            IconButton(
-              tooltip: 'Next day',
-              icon: Icon(LucideIcons.chevronRight, size: 18, color: c.muted),
-              onPressed: () => shift(1),
-            ),
-          ]),
+              Expanded(
+                child: Text(
+                  isToday ? 'Today' : DateFormat('EEEE, d MMM').format(day),
+                  textAlign: TextAlign.center,
+                  style: AppText.h3.copyWith(color: c.text),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Next day',
+                icon: Icon(LucideIcons.chevronRight, size: 18, color: c.muted),
+                onPressed: () => shift(1),
+              ),
+            ],
+          ),
         ),
         _Summary(total: total, goals: goals),
         const SizedBox(height: 8),
@@ -139,39 +137,53 @@ class _Summary extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: c.border),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(whole(total.kcal), style: AppText.monoLarge.copyWith(color: c.text)),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 3),
-                child: Text('of ${whole(goals.kcal)} kcal',
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.small.copyWith(color: c.muted)),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 3),
-              child: Text(
-                left >= 0 ? '${whole(left)} left' : '${whole(-left)} over',
-                style: AppText.small.copyWith(
-                  color: left >= 0 ? c.muted : c.tag(TagColor.red).foreground,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(whole(total.kcal), style: AppText.monoLarge.copyWith(color: c.text)),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 3),
+                    child: Text(
+                      'of ${whole(goals.kcal)} kcal',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.small.copyWith(color: c.muted),
+                    ),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 3),
+                    child: Text(
+                      left >= 0 ? '${whole(left)} left' : '${whole(-left)} over',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.small.copyWith(color: left >= 0 ? c.muted : c.tag(TagColor.red).foreground),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ]),
-          const SizedBox(height: 8),
-          ProgressBar(value: goals.kcal == 0 ? 0 : total.kcal / goals.kcal),
-          const SizedBox(height: 14),
-          Row(children: [
-            _MacroBar('Protein', total.protein, goals.protein),
-            const SizedBox(width: 12),
-            _MacroBar('Carbs', total.carbs, goals.carbs),
-            const SizedBox(width: 12),
-            _MacroBar('Fat', total.fat, goals.fat),
-          ]),
-        ]),
+            const SizedBox(height: 8),
+            ProgressBar(value: goals.kcal == 0 ? 0 : total.kcal / goals.kcal),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                _MacroBar('Protein', total.protein, goals.protein),
+                const SizedBox(width: 12),
+                _MacroBar('Carbs', total.carbs, goals.carbs),
+                const SizedBox(width: 12),
+                _MacroBar('Fat', total.fat, goals.fat),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -187,13 +199,16 @@ class _MacroBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Expanded(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: AppText.small.copyWith(color: c.muted)),
-        const SizedBox(height: 2),
-        Text('${whole(value)} / ${whole(goal)} g', style: AppText.mono.copyWith(color: c.text, fontSize: 12)),
-        const SizedBox(height: 4),
-        ProgressBar(value: goal == 0 ? 0 : value / goal, color: c.tag(TagColor.blue).foreground),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: AppText.small.copyWith(color: c.muted)),
+          const SizedBox(height: 2),
+          Text('${whole(value)} / ${whole(goal)} g', style: AppText.mono.copyWith(color: c.text, fontSize: 12)),
+          const SizedBox(height: 4),
+          ProgressBar(value: goal == 0 ? 0 : value / goal, color: c.tag(TagColor.blue).foreground),
+        ],
+      ),
     );
   }
 }
@@ -219,55 +234,74 @@ class _MealSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final kcal = totalOf(entries).kcal;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
-        child: Row(children: [
-          Expanded(child: Text(name, style: AppText.h3.copyWith(color: c.text))),
-          if (entries.isNotEmpty)
-            Text('${whole(kcal)} kcal', style: AppText.mono.copyWith(color: c.muted, fontSize: 12)),
-          if (onSaveMeal != null)
-            IconButton(
-              tooltip: 'Save $name as a meal',
-              icon: Icon(LucideIcons.bookmarkPlus, size: 18, color: c.muted),
-              onPressed: onSaveMeal,
-            ),
-          IconButton(
-            tooltip: 'Add to $name',
-            icon: Icon(LucideIcons.plus, size: 20, color: c.text),
-            onPressed: onAdd,
-          ),
-        ]),
-      ),
-      for (final e in entries)
-        Dismissible(
-          key: ValueKey(e.log.id),
-          direction: DismissDirection.endToStart,
-          background: Container(
-            color: c.tag(TagColor.red).background,
-            alignment: Alignment.centerRight,
-            padding: const EdgeInsets.only(right: 20),
-            child: Icon(LucideIcons.trash2, color: c.tag(TagColor.red).foreground),
-          ),
-          onDismissed: (_) => onDelete(e),
-          child: InkWell(
-            onTap: () => onEdit(e),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(e.food.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body.copyWith(color: c.text)),
-                    Text('${formatServings(e.log.servings)} x ${e.food.servingLabel}',
-                        style: AppText.small.copyWith(color: c.muted)),
-                  ]),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(name, style: AppText.h3.copyWith(color: c.text)),
+              ),
+              if (entries.isNotEmpty)
+                Text('${whole(kcal)} kcal', style: AppText.mono.copyWith(color: c.muted, fontSize: 12)),
+              if (onSaveMeal != null)
+                IconButton(
+                  tooltip: 'Save $name as a meal',
+                  icon: Icon(LucideIcons.bookmarkPlus, size: 18, color: c.muted),
+                  onPressed: onSaveMeal,
                 ),
-                Text(whole(e.kcal), style: AppText.mono.copyWith(color: c.text, fontSize: 13)),
-              ]),
-            ),
+              IconButton(
+                tooltip: 'Add to $name',
+                icon: Icon(LucideIcons.plus, size: 20, color: c.text),
+                onPressed: onAdd,
+              ),
+            ],
           ),
         ),
-    ]);
+        for (final e in entries)
+          Dismissible(
+            key: ValueKey(e.log.id),
+            direction: DismissDirection.endToStart,
+            background: Container(
+              color: c.tag(TagColor.red).background,
+              alignment: Alignment.centerRight,
+              padding: const EdgeInsets.only(right: 20),
+              child: Icon(LucideIcons.trash2, color: c.tag(TagColor.red).foreground),
+            ),
+            onDismissed: (_) => onDelete(e),
+            child: InkWell(
+              onTap: () => onEdit(e),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            e.food.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.body.copyWith(color: c.text),
+                          ),
+                          Text(
+                            '${formatServings(e.log.servings)} x ${e.food.servingLabel}',
+                            style: AppText.small.copyWith(color: c.muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(whole(e.kcal), style: AppText.mono.copyWith(color: c.text, fontSize: 13)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
   }
 }
 

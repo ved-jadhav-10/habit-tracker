@@ -10,11 +10,13 @@ import 'package:habit_tracker/core/utils/today_provider.dart';
 import 'package:habit_tracker/features/track/modules.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'seed.dart';
+
 /// Opens every tab and Track page on a small phone, in dark mode with large text,
 /// so layout overflows show up as test failures.
 void main() {
-  for (final scale in [1.0, 1.6]) {
-    testWidgets('every screen lays out at text scale $scale in dark mode', (tester) async {
+  for (final (scale, seeded) in [(1.0, false), (1.6, false), (1.0, true), (1.4, true)]) {
+    testWidgets('every screen lays out at text scale $scale in dark mode${seeded ? ' with data' : ''}', (tester) async {
       final db = AppDatabase(NativeDatabase.memory());
       final container = ProviderContainer(overrides: [
         appDatabaseProvider.overrideWithValue(db),
@@ -25,6 +27,7 @@ void main() {
         await db.close();
       });
       await tester.runAsync(() => container.read(settingsRepositoryProvider).set('theme_mode', 'dark'));
+      if (seeded) await tester.runAsync(() => seedEverything(db));
 
       // A small phone: 360 x 690 logical pixels.
       tester.view.physicalSize = const Size(1080, 2070);
