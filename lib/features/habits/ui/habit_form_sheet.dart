@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/db/app_database.dart';
@@ -10,6 +11,7 @@ import '../../../core/widgets/app_icons.dart';
 import '../../../core/widgets/choice_chips.dart';
 import '../../../core/widgets/icon_picker.dart';
 import '../../../core/widgets/tag_color_picker.dart';
+import '../../schedule/domain/event_logic.dart' show formatMinutes;
 import '../domain/habit_templates.dart';
 import '../providers.dart';
 
@@ -53,6 +55,7 @@ class _HabitFormSheetState extends ConsumerState<HabitFormSheet> {
   late HabitFrequency _freq = widget.habit?.frequency ?? HabitFrequency.daily;
   late int _mask = widget.habit?.weekdayMask ?? 127;
   late int _perWeek = widget.habit?.perWeek ?? 3;
+  late int? _reminder = widget.habit?.reminderMinutes;
 
   static String _fmt(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
@@ -77,6 +80,15 @@ class _HabitFormSheetState extends ConsumerState<HabitFormSheet> {
     });
   }
 
+  Future<void> _pickReminder() async {
+    final current = _reminder ?? 9 * 60;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60),
+    );
+    if (picked != null) setState(() => _reminder = picked.hour * 60 + picked.minute);
+  }
+
   Future<void> _save() async {
     final name = _name.text.trim();
     if (name.isEmpty) return;
@@ -97,6 +109,7 @@ class _HabitFormSheetState extends ConsumerState<HabitFormSheet> {
         frequency: _freq,
         weekdayMask: mask,
         perWeek: _perWeek,
+        reminderMinutes: _reminder,
       );
     } else {
       await repo.update(
@@ -111,6 +124,7 @@ class _HabitFormSheetState extends ConsumerState<HabitFormSheet> {
           frequency: Value(_freq),
           weekdayMask: Value(mask),
           perWeek: Value(_perWeek),
+          reminderMinutes: Value(_reminder),
         ),
       );
     }
@@ -239,6 +253,25 @@ class _HabitFormSheetState extends ConsumerState<HabitFormSheet> {
                   onTap: (i) => setState(() => _perWeek = i),
                 ),
               ],
+              const SizedBox(height: 16),
+              Text('REMINDER', style: label),
+              const SizedBox(height: 8),
+              Row(children: [
+                OutlinedButton.icon(
+                  onPressed: _pickReminder,
+                  icon: Icon(_reminder == null ? LucideIcons.bellOff : LucideIcons.bell, size: 16, color: c.text),
+                  label: Text(
+                    _reminder == null ? 'No reminder' : formatMinutes(_reminder!),
+                    style: AppText.bodyMedium.copyWith(color: c.text),
+                  ),
+                ),
+                if (_reminder != null)
+                  IconButton(
+                    tooltip: 'Remove reminder',
+                    icon: Icon(LucideIcons.x, size: 16, color: c.muted),
+                    onPressed: () => setState(() => _reminder = null),
+                  ),
+              ]),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
