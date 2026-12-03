@@ -18,6 +18,7 @@ class _Module {
 const _modules = [
   _Module('Habits', 'Daily routines, streaks and history', LucideIcons.circleCheck, '/track/habits'),
   _Module('Food', 'Meals, calories and macros', LucideIcons.utensils, '/track/food'),
+  _Module('Workouts', 'Routines and training log', LucideIcons.dumbbell, '/track/workouts'),
   _Module('Sleep', 'Bedtime, wake time and quality', LucideIcons.bed, '/track/sleep'),
   _Module('Mood & Journal', 'How the days feel, plus a journal', LucideIcons.smile, '/track/mood'),
   _Module('Body', 'Weight and measurements', LucideIcons.scale, '/track/body'),
