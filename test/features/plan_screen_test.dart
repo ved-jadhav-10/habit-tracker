@@ -128,4 +128,36 @@ void main() {
     expect(tasks.single.day, '2026-12-03');
     await finish(tester);
   });
+
+  testWidgets('board moves a task along and accepts drags', (tester) async {
+    tester.view.physicalSize = const Size(1000, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await repo.create(title: 'Write essay', day: '2026-12-02');
+      await repo.create(title: 'Book flights');
+    });
+    await pumpPlan(tester);
+    await tester.tap(find.text('Board'));
+    await settle(tester);
+    expect(find.text('TO DO  2'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Move to Doing').first);
+    await settle(tester);
+    expect(find.text('DOING  1'), findsOneWidget);
+
+    // Long-press drag the remaining to-do card onto the Done column.
+    final todo = (await tester.runAsync(() => repo.watchAll().first))!.firstWhere((t) => t.status.name == 'todo');
+    final card = find.text(todo.title);
+    final gesture = await tester.startGesture(tester.getCenter(card));
+    await tester.pump(const Duration(milliseconds: 700));
+    await gesture.moveTo(tester.getCenter(find.text('DONE  0')) + const Offset(0, 60));
+    await tester.pump();
+    await gesture.up();
+    await settle(tester);
+
+    final tasks = (await tester.runAsync(() => repo.watchAll().first))!;
+    expect(tasks.map((t) => t.status.name).toSet(), {'doing', 'done'});
+    await finish(tester);
+  });
 }

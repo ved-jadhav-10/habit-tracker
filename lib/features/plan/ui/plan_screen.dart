@@ -17,6 +17,7 @@ import '../../tasks/domain/task_groups.dart';
 import '../../tasks/providers.dart';
 import '../../tasks/ui/plan_my_day_sheet.dart';
 import '../../tasks/ui/quick_add_task.dart';
+import '../../tasks/ui/task_board.dart';
 import '../../tasks/ui/task_detail_sheet.dart';
 import '../../tasks/ui/task_tile.dart';
 
@@ -28,7 +29,7 @@ class PlanScreen extends ConsumerStatefulWidget {
 }
 
 class _PlanScreenState extends ConsumerState<PlanScreen> {
-  bool _schedule = false;
+  _PlanView _view = _PlanView.list;
 
   @override
   Widget build(BuildContext context) {
@@ -53,9 +54,11 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           const PageHeader(title: 'Plan', icon: LucideIcons.calendarDays, subtitle: 'Tasks, to-dos and schedule'),
-          _PlanSwitch(schedule: _schedule, onChanged: (v) => setState(() => _schedule = v)),
-          if (_schedule)
+          _PlanSwitch(view: _view, onChanged: (v) => setState(() => _view = v)),
+          if (_view == _PlanView.schedule)
             const ScheduleView()
+          else if (_view == _PlanView.board)
+            const TaskBoard()
           else ...[
           if (groups.overdue.isNotEmpty)
             ToggleSection(title: 'Overdue (${groups.overdue.length})', child: list(groups.overdue)),
@@ -116,10 +119,12 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   }
 }
 
+enum _PlanView { list, board, schedule }
+
 class _PlanSwitch extends StatelessWidget {
-  const _PlanSwitch({required this.schedule, required this.onChanged});
-  final bool schedule;
-  final ValueChanged<bool> onChanged;
+  const _PlanSwitch({required this.view, required this.onChanged});
+  final _PlanView view;
+  final ValueChanged<_PlanView> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -127,10 +132,14 @@ class _PlanSwitch extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: ChoiceChips<bool>(
-          options: const [false, true],
-          selected: {schedule},
-          labelOf: (s) => s ? 'Schedule' : 'Tasks',
+        child: ChoiceChips<_PlanView>(
+          options: _PlanView.values,
+          selected: {view},
+          labelOf: (v) => switch (v) {
+            _PlanView.list => 'Tasks',
+            _PlanView.board => 'Board',
+            _PlanView.schedule => 'Schedule',
+          },
           onTap: onChanged,
         ),
       ),
