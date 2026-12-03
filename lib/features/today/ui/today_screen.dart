@@ -57,6 +57,7 @@ class TodayScreen extends ConsumerWidget {
           ),
           if (total > 0) _Score(done: done, total: total),
           MoodCard(day: key),
+          const TodayTimersCard(),
           TodayWorkoutCard(today: today),
           TodayFoodCard(day: key),
           TodaySleepCard(today: today),

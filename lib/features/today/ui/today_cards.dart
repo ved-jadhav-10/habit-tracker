@@ -6,9 +6,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/theme/colors.dart';
 import '../../../core/theme/typography.dart';
+import '../../../core/utils/clock.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/app_icons.dart';
 import '../../../core/widgets/progress_bar.dart';
+import '../../fasting/domain/fasting_logic.dart';
+import '../../fasting/providers.dart';
+import '../../focus/domain/focus_logic.dart';
+import '../../focus/providers.dart';
 import '../../food/domain/nutrition.dart';
 import '../../food/providers.dart';
 import '../../schedule/domain/event_logic.dart';
@@ -165,5 +170,40 @@ class TodayWorkoutCard extends ConsumerWidget {
       onTap: () => context.push('/track/workouts'),
       child: Text(text, style: AppText.bodyMedium.copyWith(color: c.text)),
     );
+  }
+}
+
+/// A running fast or focus block, with a live clock. Hidden when neither is running.
+class TodayTimersCard extends ConsumerWidget {
+  const TodayTimersCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final fast = ref.watch(activeFastProvider).value;
+    final focus = ref.watch(activeFocusProvider).value;
+    if (fast == null && focus == null) return const SizedBox.shrink();
+    final c = context.colors;
+    final now = currentTime(ref); // only ticks while something is running
+    return Column(children: [
+      if (focus != null)
+        _Card(
+          icon: LucideIcons.focus,
+          title: focus.label.isEmpty ? 'Focusing' : 'Focusing on ${focus.label}',
+          onTap: () => context.push('/track/focus'),
+          child: Text('${formatClockLong(focusRemaining(focus, now))} left',
+              style: AppText.bodyMedium.copyWith(color: c.text)),
+        ),
+      if (fast != null)
+        _Card(
+          icon: LucideIcons.hourglass,
+          title: 'Fasting, goal ${fast.targetHours}h',
+          onTap: () => context.push('/track/fasting'),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(formatClockLong(fastLength(fast, now)), style: AppText.bodyMedium.copyWith(color: c.text)),
+            const SizedBox(height: 6),
+            ProgressBar(value: fastProgress(fast, now), height: 4),
+          ]),
+        ),
+    ]);
   }
 }

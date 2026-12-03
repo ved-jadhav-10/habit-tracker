@@ -3,6 +3,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/body/ui/body_screen.dart';
+import '../../features/fasting/ui/fasting_screen.dart';
+import '../../features/focus/ui/focus_screen.dart';
 import '../../features/food/ui/food_screen.dart';
 import '../../features/finance/ui/finance_screen.dart';
 import '../../features/goals/ui/goals_screen.dart';
@@ -33,6 +35,8 @@ final appRouter = GoRouter(
               path: '/track',
               builder: (_, _) => const TrackScreen(),
               routes: [
+                GoRoute(path: 'fasting', builder: (_, _) => const FastingScreen()),
+                GoRoute(path: 'focus', builder: (_, _) => const FocusScreen()),
                 GoRoute(
                   path: 'goals',
                   builder: (_, _) => const GoalsScreen(),

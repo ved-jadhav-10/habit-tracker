@@ -1,3 +1,5 @@
+import '../../features/fasting/domain/fasting_logic.dart';
+import '../../features/focus/domain/focus_logic.dart';
 import '../../features/habits/domain/habit_logic.dart';
 import '../../features/schedule/domain/event_logic.dart';
 import '../db/app_database.dart';
@@ -41,6 +43,8 @@ List<PlannedReminder> planReminders({
   List<Task> tasks = const [],
   int? eventLead = 10,
   int? checkIn,
+  Fast? fast,
+  FocusSession? focus,
   int days = 7,
 }) {
   final out = <PlannedReminder>[];
@@ -78,6 +82,11 @@ List<PlannedReminder> planReminders({
     }
 
     if (checkIn != null) add(at(checkIn), 'How was today?', 'Log your mood, sleep and habits.');
+  }
+
+  if (fast != null) add(fastGoalTime(fast), 'Fast complete', 'You reached ${fast.targetHours} hours.');
+  if (focus != null) {
+    add(focusEnd(focus), 'Focus block done', focus.label.isEmpty ? 'Time for a short break.' : focus.label);
   }
 
   out.sort((a, b) => a.at.compareTo(b.at));

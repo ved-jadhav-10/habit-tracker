@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/fasting/providers.dart';
+import '../../features/focus/providers.dart';
 import '../../features/habits/providers.dart';
 import '../../features/schedule/providers.dart';
 import '../../features/tasks/providers.dart';
@@ -43,7 +45,10 @@ final plannedRemindersProvider = Provider<List<PlannedReminder>?>((ref) {
   final events = ref.watch(allEventsProvider);
   final tasks = ref.watch(allTasksProvider);
   final settings = ref.watch(settingsProvider);
-  if (!habits.hasValue || !values.hasValue || !events.hasValue || !tasks.hasValue || !settings.hasValue) {
+  final fast = ref.watch(activeFastProvider);
+  final focus = ref.watch(activeFocusProvider);
+  if (!habits.hasValue || !values.hasValue || !events.hasValue || !tasks.hasValue || !settings.hasValue ||
+      !fast.hasValue || !focus.hasValue) {
     return null;
   }
   final lead = ref.watch(eventLeadProvider);
@@ -55,5 +60,7 @@ final plannedRemindersProvider = Provider<List<PlannedReminder>?>((ref) {
     tasks: tasks.value!,
     eventLead: lead < 0 ? null : lead,
     checkIn: ref.watch(checkInProvider),
+    fast: fast.value,
+    focus: focus.value,
   );
 });
