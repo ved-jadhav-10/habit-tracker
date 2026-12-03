@@ -17,6 +17,7 @@ import '../../habits/providers.dart';
 import '../../habits/ui/habit_form_sheet.dart';
 import '../../habits/ui/habit_tile.dart';
 import '../../tasks/providers.dart';
+import 'mood_card.dart';
 import '../../tasks/ui/quick_add_task.dart';
 import '../../tasks/ui/task_tile.dart';
 
@@ -48,6 +49,7 @@ class TodayScreen extends ConsumerWidget {
             subtitle: DateFormat('EEEE, d MMMM').format(today),
           ),
           if (total > 0) _Score(done: done, total: total),
+          MoodCard(day: key),
           ToggleSection(
             title: 'Habits',
             trailing: _AddButton(label: 'Add habit', onTap: () => showHabitForm(context)),
