@@ -121,7 +121,9 @@ class _DayCell extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: DateFormat('EEEE d MMMM').format(date),
+      label: '${DateFormat('EEEE d MMMM').format(date)}${isToday ? ', today' : ''}${hasEvents ? ', has events' : ''}',
+      excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
         onTap: onTap,
@@ -185,7 +187,7 @@ class _EventRow extends StatelessWidget {
               Text(formatRange(event), style: AppText.small.copyWith(color: c.muted)),
             ]),
           ),
-          if (event.repeat.name != 'none') Icon(LucideIcons.repeat, size: 14, color: c.muted),
+          if (event.repeat.name != 'none') Icon(LucideIcons.repeat, semanticLabel: 'Repeats', size: 14, color: c.muted),
         ]),
       ),
     );

@@ -29,6 +29,8 @@ class MoodPicker extends StatelessWidget {
               button: true,
               selected: value == i + 1,
               label: moodLabels[i],
+              excludeSemantics: true,
+              onTap: () => onChanged(value == i + 1 ? 0 : i + 1),
               child: InkWell(
                 borderRadius: BorderRadius.circular(8),
                 onTap: () => onChanged(value == i + 1 ? 0 : i + 1),

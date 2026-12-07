@@ -92,7 +92,8 @@ class _EntryRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(log.mood == 0 ? LucideIcons.minus : moodIcons[log.mood - 1], size: 22, color: c.text),
+          Icon(log.mood == 0 ? LucideIcons.minus : moodIcons[log.mood - 1],
+              semanticLabel: log.mood == 0 ? 'No mood' : moodLabels[log.mood - 1], size: 22, color: c.text),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -108,7 +109,8 @@ class _EntryRow extends StatelessWidget {
             ]),
           ),
           if (log.energy > 0)
-            Text('E${log.energy}', style: AppText.mono.copyWith(color: c.muted, fontSize: 12)),
+            Text('E${log.energy}',
+                semanticsLabel: 'Energy ${log.energy}', style: AppText.mono.copyWith(color: c.muted, fontSize: 12)),
         ]),
       ),
     );
