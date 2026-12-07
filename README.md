@@ -41,6 +41,27 @@ Commit the new `drift_schemas/drift_schema_vN.json` and the regenerated files. `
 
 To redraw the app icon and splash: `dart run tool/make_icon.dart`, then `dart run flutter_launcher_icons` and `dart run flutter_native_splash:create`.
 
+## Release signing
+
+Without any setup, release builds are signed with the debug key, which is fine for sideloading but not for the Play Store. To sign with your own upload key, create a keystore once:
+
+```sh
+keytool -genkey -v -keystore android/app/upload-keystore.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+Then create `android/key.properties` (git-ignored, never commit it or the `.jks`):
+
+```properties
+storePassword=<password you chose>
+keyPassword=<password you chose>
+keyAlias=upload
+storeFile=upload-keystore.jks
+```
+
+`storeFile` is relative to `android/app`; an absolute path also works. When `key.properties` exists, `flutter build apk` and `flutter build appbundle` sign the release build with it.
+
+Back up the keystore and both passwords somewhere safe (a password manager plus an offline copy). If you lose the key you can no longer publish updates to the same app: every install would have to be replaced by a new app with a new signing key. Note that APKs signed with the debug key cannot be updated in place by APKs signed with the upload key, so uninstall first when switching.
+
 ## Layout
 
 - `lib/core`: database (Drift), theme, router, shared widgets, notifications, backup, home widget.
