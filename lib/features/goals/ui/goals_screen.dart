@@ -129,7 +129,7 @@ class _GoalCardState extends ConsumerState<_GoalCard> {
           const SizedBox(height: 6),
           for (final m in widget.item.milestones)
             Row(children: [
-              NCheckbox(value: m.done, onChanged: (v) => repo.setMilestoneDone(m.id, v)),
+              NCheckbox(label: m.title, value: m.done, onChanged: (v) => repo.setMilestoneDone(m.id, v)),
               Expanded(
                 child: Text(m.title,
                     style: AppText.body.copyWith(

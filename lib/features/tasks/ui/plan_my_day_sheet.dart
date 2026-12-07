@@ -69,6 +69,7 @@ class _PlanMyDaySheetState extends ConsumerState<_PlanMyDaySheet> {
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
                       child: Row(children: [
                         NCheckbox(
+                          label: t.title,
                           value: _picked.contains(t.id),
                           onChanged: (v) => setState(() => v ? _picked.add(t.id) : _picked.remove(t.id)),
                         ),

@@ -5,16 +5,20 @@ import '../theme/colors.dart';
 
 /// Square Notion-style checkbox.
 class NCheckbox extends StatelessWidget {
-  const NCheckbox({super.key, required this.value, required this.onChanged, this.size = 20});
+  const NCheckbox({super.key, required this.value, required this.onChanged, this.size = 20, this.label});
 
   final bool value;
   final ValueChanged<bool>? onChanged;
   final double size;
 
+  /// What the checkbox is for, read out by screen readers.
+  final String? label;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return Semantics(
+      label: label,
       checked: value,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

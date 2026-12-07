@@ -162,7 +162,7 @@ class _TaskDetailSheetState extends ConsumerState<TaskDetailSheet> {
               Text('SUBTASKS', style: label),
               for (final s in subtasks)
                 Row(children: [
-                  NCheckbox(value: s.done, onChanged: (v) => repo.setSubtaskDone(s.id, v)),
+                  NCheckbox(label: s.title, value: s.done, onChanged: (v) => repo.setSubtaskDone(s.id, v)),
                   Expanded(
                     child: Text(
                       s.title,
