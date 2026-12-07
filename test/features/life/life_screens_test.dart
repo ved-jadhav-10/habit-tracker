@@ -144,7 +144,10 @@ void main() {
     await open(tester, 'Finance');
     await tester.tap(find.byTooltip('Budgets'));
     await tester.pumpAndSettle();
-    final fun = find.byWidgetPredicate((w) => w is TextField && w.decoration?.semanticCounterText == 'Fun');
+    final fun = find.descendant(
+      of: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Fun budget'),
+      matching: find.byType(TextField),
+    );
     await tester.enterText(fun, '50');
     await tester.tap(find.text('Save'));
     await settle(tester);

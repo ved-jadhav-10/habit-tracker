@@ -108,18 +108,21 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
                 }),
               ),
               const SizedBox(height: 16),
-              TextField(
-                controller: _amount,
-                autofocus: widget.existing == null,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                style: AppText.monoLarge.copyWith(color: c.text),
-                decoration: InputDecoration(
-                  hintText: '0',
-                  errorText: _amountError ? 'Enter an amount' : null,
+              Semantics(
+                label: 'Amount',
+                child: TextField(
+                  controller: _amount,
+                  autofocus: widget.existing == null,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  style: AppText.monoLarge.copyWith(color: c.text),
+                  decoration: InputDecoration(
+                    hintText: '0',
+                    errorText: _amountError ? 'Enter an amount' : null,
+                  ),
+                  onChanged: (_) {
+                    if (_amountError) setState(() => _amountError = false);
+                  },
                 ),
-                onChanged: (_) {
-                  if (_amountError) setState(() => _amountError = false);
-                },
               ),
               const SizedBox(height: 16),
               ChoiceChips<String>(

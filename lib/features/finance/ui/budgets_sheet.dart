@@ -70,12 +70,15 @@ class _BudgetsSheetState extends ConsumerState<_BudgetsSheet> {
                   Expanded(child: Text(e.key, style: AppText.body.copyWith(color: c.text))),
                   SizedBox(
                     width: 120,
-                    child: TextField(
-                      controller: e.value,
-                      textAlign: TextAlign.end,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      style: AppText.mono.copyWith(color: c.text),
-                      decoration: InputDecoration(hintText: 'No budget', isDense: true, semanticCounterText: e.key),
+                    child: Semantics(
+                      label: '${e.key} budget',
+                      child: TextField(
+                        controller: e.value,
+                        textAlign: TextAlign.end,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        style: AppText.mono.copyWith(color: c.text),
+                        decoration: const InputDecoration(hintText: 'No budget', isDense: true),
+                      ),
                     ),
                   ),
                 ]),

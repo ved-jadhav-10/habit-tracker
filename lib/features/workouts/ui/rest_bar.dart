@@ -59,7 +59,9 @@ class _RestBarState extends ConsumerState<RestBar> {
 
     Widget adjust(String label, int seconds) => TextButton(
           onPressed: () => timer.adjust(seconds),
-          child: Text(label, style: AppText.mono.copyWith(color: c.text, fontSize: 13)),
+          child: Text(label,
+              semanticsLabel: '${seconds < 0 ? 'Subtract' : 'Add'} ${seconds.abs()} seconds',
+              style: AppText.mono.copyWith(color: c.text, fontSize: 13)),
         );
 
     return Material(
@@ -88,7 +90,7 @@ class _RestBarState extends ConsumerState<RestBar> {
             const SizedBox(height: 6),
             Padding(
               padding: const EdgeInsets.only(right: 12),
-              child: ProgressBar(value: rest.fractionLeft(now), height: 3),
+              child: ExcludeSemantics(child: ProgressBar(value: rest.fractionLeft(now), height: 3)),
             ),
           ]),
         ),

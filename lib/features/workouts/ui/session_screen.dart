@@ -230,20 +230,29 @@ class _SetRowState extends ConsumerState<_SetRow> {
   }
 
   Widget _field(TextEditingController controller, String hint, {bool decimal = true}) {
+    final what = switch (hint) {
+      'kg' => 'weight in kg',
+      'reps' => 'reps',
+      'min' => 'minutes',
+      _ => 'distance in km',
+    };
     return SizedBox(
       width: 64,
-      child: TextField(
-        controller: controller,
-        enabled: widget.live,
-        textAlign: TextAlign.center,
-        keyboardType: TextInputType.numberWithOptions(decimal: decimal),
-        style: AppText.mono.copyWith(fontSize: 14),
-        decoration: InputDecoration(
-          hintText: hint,
-          isDense: true,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+      child: Semantics(
+        label: 'Set ${widget.index} $what',
+        child: TextField(
+          controller: controller,
+          enabled: widget.live,
+          textAlign: TextAlign.center,
+          keyboardType: TextInputType.numberWithOptions(decimal: decimal),
+          style: AppText.mono.copyWith(fontSize: 14),
+          decoration: InputDecoration(
+            hintText: hint,
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+          ),
+          onChanged: (_) => _save(),
         ),
-        onChanged: (_) => _save(),
       ),
     );
   }
@@ -279,9 +288,10 @@ class _SetRowState extends ConsumerState<_SetRow> {
           _field(_reps, 'reps', decimal: false),
         ],
         const SizedBox(width: 8),
-        if (_record) Icon(LucideIcons.trophy, size: 16, color: c.tag(TagColor.yellow).foreground),
+        if (_record) Icon(LucideIcons.trophy, semanticLabel: 'New record', size: 16, color: c.tag(TagColor.yellow).foreground),
         const Spacer(),
         NCheckbox(
+          label: 'Set ${widget.index} done',
           value: done,
           onChanged: (v) async {
             await _save(done: v);
