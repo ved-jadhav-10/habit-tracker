@@ -41,7 +41,8 @@ class _ToggleSectionState extends State<ToggleSection> {
                 AnimatedRotation(
                   turns: _open ? 0.25 : 0,
                   duration: const Duration(milliseconds: 150),
-                  child: Icon(LucideIcons.chevronRight, size: 16, color: c.muted),
+                  child: Icon(LucideIcons.chevronRight,
+                      semanticLabel: _open ? 'Expanded' : 'Collapsed', size: 16, color: c.muted),
                 ),
                 const SizedBox(width: 6),
                 Expanded(child: Text(widget.title, style: AppText.h3.copyWith(color: c.text))),

@@ -220,6 +220,7 @@ class _FastRow extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: Row(children: [
           Icon(hit ? LucideIcons.circleCheck : LucideIcons.circle,
+              semanticLabel: hit ? 'Goal reached' : 'Goal not reached',
               size: 18, color: hit ? c.tag(TagColor.green).foreground : c.muted),
           const SizedBox(width: 12),
           Expanded(

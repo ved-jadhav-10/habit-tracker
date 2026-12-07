@@ -13,13 +13,19 @@ class StatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(value, style: AppText.monoLarge.copyWith(color: c.text)),
-        const SizedBox(height: 2),
-        Text(label, style: AppText.small.copyWith(color: c.muted)),
-      ],
+    // Read as one phrase: "Current streak, 5d".
+    return Semantics(
+      container: true,
+      label: '$label, $value',
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(value, style: AppText.monoLarge.copyWith(color: c.text)),
+          const SizedBox(height: 2),
+          Text(label, style: AppText.small.copyWith(color: c.muted)),
+        ],
+      ),
     );
   }
 }

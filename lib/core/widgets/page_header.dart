@@ -28,7 +28,7 @@ class PageHeader extends StatelessWidget {
                   Icon(icon, size: 34, color: c.text),
                   const SizedBox(height: 10),
                 ],
-                Text(title, style: AppText.pageTitle.copyWith(color: c.text)),
+                Semantics(header: true, child: Text(title, style: AppText.pageTitle.copyWith(color: c.text))),
                 if (subtitle != null) ...[
                   const SizedBox(height: 4),
                   Text(subtitle!, style: AppText.small.copyWith(color: c.muted)),

@@ -198,7 +198,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 
   Widget _heading(BuildContext context, String text) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-        child: Text(text, style: AppText.h3.copyWith(color: context.colors.text)),
+        child: Semantics(header: true, child: Text(text, style: AppText.h3.copyWith(color: context.colors.text))),
       );
 
   Widget _row(BuildContext context, List<Widget> tiles) => Padding(

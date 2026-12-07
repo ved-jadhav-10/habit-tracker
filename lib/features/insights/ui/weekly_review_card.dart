@@ -94,7 +94,8 @@ class _WeeklyReviewCardState extends ConsumerState<WeeklyReviewCard> {
                 ),
                 Text(answered ? 'Written' : 'Not yet', style: AppText.small.copyWith(color: c.muted)),
                 const SizedBox(width: 8),
-                Icon(_open ? LucideIcons.chevronUp : LucideIcons.chevronDown, size: 16, color: c.muted),
+                Icon(_open ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+                    semanticLabel: _open ? 'Expanded' : 'Collapsed', size: 16, color: c.muted),
               ]),
             ),
           ),
@@ -105,11 +106,14 @@ class _WeeklyReviewCardState extends ConsumerState<WeeklyReviewCard> {
                 for (final q in _questions) ...[
                   Text(q.$2, style: AppText.small.copyWith(color: c.muted)),
                   const SizedBox(height: 4),
-                  TextField(
-                    controller: _controllers[q.$1],
-                    minLines: 1,
-                    maxLines: 4,
-                    textCapitalization: TextCapitalization.sentences,
+                  Semantics(
+                    label: q.$2,
+                    child: TextField(
+                      controller: _controllers[q.$1],
+                      minLines: 1,
+                      maxLines: 4,
+                      textCapitalization: TextCapitalization.sentences,
+                    ),
                   ),
                   const SizedBox(height: 12),
                 ],
