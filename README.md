@@ -30,6 +30,15 @@ Generated code (Drift) is committed. After changing a table, run:
 dart run build_runner build --delete-conflicting-outputs
 ```
 
+Schema changes also need a migration. Bump `schemaVersion` in `lib/core/db/app_database.dart`, add the `onUpgrade` step, then save the new schema and refresh the migration test helpers:
+
+```sh
+dart run drift_dev schema dump lib/core/db/app_database.dart drift_schemas/
+dart run drift_dev schema generate drift_schemas/ test/generated_migrations/
+```
+
+Commit the new `drift_schemas/drift_schema_vN.json` and the regenerated files. `test/core/migration_test.dart` upgrades every old version to the current one and checks the result; extend it with a data check when the new step does more than add a table.
+
 To redraw the app icon and splash: `dart run tool/make_icon.dart`, then `dart run flutter_launcher_icons` and `dart run flutter_native_splash:create`.
 
 ## Layout
