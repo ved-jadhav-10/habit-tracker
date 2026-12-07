@@ -47,12 +47,13 @@ class _ReminderSyncState extends ConsumerState<ReminderSync> {
 
   Future<void> _apply(List<PlannedReminder> next) async {
     if (_scheduled != null && listEquals(_scheduled, next)) return;
-    _scheduled = next;
     final service = ref.read(notificationServiceProvider);
     try {
       if (next.isNotEmpty) await _askOnce(service.requestPermission);
       await service.replaceAll(next);
+      _scheduled = next;
     } catch (e) {
+      // Left unset so the next change or app resume tries again.
       debugPrint('Could not schedule reminders: $e');
     }
   }
