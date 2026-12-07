@@ -72,14 +72,21 @@ class HabitTile extends ConsumerWidget {
   Widget _control(BuildContext context, double value, void Function(double) set, AppColors c) {
     switch (habit.type) {
       case HabitType.check:
-        return NCheckbox(value: value >= 1, onChanged: (v) => set(v ? 1 : 0));
+        return NCheckbox(label: habit.name, value: value >= 1, onChanged: (v) => set(v ? 1 : 0));
       case HabitType.avoid:
         final slipped = value > 0;
-        return GestureDetector(
+        return Semantics(
+          button: true,
+          label: '${habit.name}: ${slipped ? 'slipped' : 'clean'}',
+          hint: slipped ? 'Mark clean' : 'Mark slipped',
+          excludeSemantics: true,
           onTap: () => set(slipped ? 0 : 1),
-          child: slipped
-              ? const TagChip(label: 'Slipped', color: TagColor.red)
-              : const TagChip(label: 'Clean', color: TagColor.green),
+          child: GestureDetector(
+            onTap: () => set(slipped ? 0 : 1),
+            child: slipped
+                ? const TagChip(label: 'Slipped', color: TagColor.red)
+                : const TagChip(label: 'Clean', color: TagColor.green),
+          ),
         );
       case HabitType.count:
       case HabitType.duration:
@@ -91,7 +98,7 @@ class HabitTile extends ConsumerWidget {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _StepButton(icon: LucideIcons.minus, label: 'Decrease', onTap: () => set(value - step)),
+            _StepButton(icon: LucideIcons.minus, label: 'Decrease ${habit.name}', onTap: () => set(value - step)),
             SizedBox(
               width: 76,
               child: Text(
@@ -100,7 +107,7 @@ class HabitTile extends ConsumerWidget {
                 style: AppText.mono.copyWith(color: reached ? c.accent : c.text, fontSize: 12),
               ),
             ),
-            _StepButton(icon: LucideIcons.plus, label: 'Increase', onTap: () => set(value + step)),
+            _StepButton(icon: LucideIcons.plus, label: 'Increase ${habit.name}', onTap: () => set(value + step)),
           ],
         );
     }

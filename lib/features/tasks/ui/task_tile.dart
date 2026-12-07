@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -45,6 +46,7 @@ class TaskTile extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             NCheckbox(
+              label: task.title,
               value: done,
               onChanged: (v) => ref
                   .read(taskRepositoryProvider)
@@ -104,15 +106,19 @@ class TaskTile extends ConsumerWidget {
           label: label,
         );
 
+    void toggleDone() => repo.setStatus(task.id, done ? TaskStatus.todo : TaskStatus.done);
+    void toTomorrow() => repo.schedule(task.id, dayKey(todayDate.add(const Duration(days: 1))));
+    void toSomeday() => repo.schedule(task.id, null);
+
     // Swipe right to complete; swipe left to push it to tomorrow or the backlog.
+    // Screen readers cannot swipe rows, so the same actions are offered as custom actions.
     return Slidable(
       key: ValueKey(task.id),
       startActionPane: ActionPane(
         motion: const DrawerMotion(),
         extentRatio: 0.25,
         children: [
-          action(done ? 'Undo' : 'Done', done ? LucideIcons.undo2 : LucideIcons.check, TagColor.green,
-              () => repo.setStatus(task.id, done ? TaskStatus.todo : TaskStatus.done)),
+          action(done ? 'Undo' : 'Done', done ? LucideIcons.undo2 : LucideIcons.check, TagColor.green, toggleDone),
         ],
       ),
       endActionPane: done
@@ -121,12 +127,20 @@ class TaskTile extends ConsumerWidget {
               motion: const DrawerMotion(),
               extentRatio: 0.5,
               children: [
-                action('Tomorrow', LucideIcons.calendarArrowUp, TagColor.blue,
-                    () => repo.schedule(task.id, dayKey(todayDate.add(const Duration(days: 1))))),
-                action('Someday', LucideIcons.inbox, TagColor.gray, () => repo.schedule(task.id, null)),
+                action('Tomorrow', LucideIcons.calendarArrowUp, TagColor.blue, toTomorrow),
+                action('Someday', LucideIcons.inbox, TagColor.gray, toSomeday),
               ],
             ),
-      child: tile,
+      child: Semantics(
+        customSemanticsActions: {
+          CustomSemanticsAction(label: done ? 'Mark not done' : 'Mark done'): toggleDone,
+          if (!done) ...{
+            const CustomSemanticsAction(label: 'Move to tomorrow'): toTomorrow,
+            const CustomSemanticsAction(label: 'Move to someday'): toSomeday,
+          },
+        },
+        child: tile,
+      ),
     );
   }
 }
