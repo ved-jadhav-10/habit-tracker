@@ -20,13 +20,16 @@ class ProgressRing extends StatelessWidget {
       width: size,
       height: size,
       child: Stack(alignment: Alignment.center, children: [
-        SizedBox.expand(
-          child: CircularProgressIndicator(
-            value: value.clamp(0.0, 1.0),
-            strokeWidth: 6,
-            strokeCap: StrokeCap.round,
-            color: done ? c.tag(TagColor.green).foreground : c.text,
-            backgroundColor: c.border,
+        // The time inside the ring says it all; skip the bare percentage.
+        ExcludeSemantics(
+          child: SizedBox.expand(
+            child: CircularProgressIndicator(
+              value: value.clamp(0.0, 1.0),
+              strokeWidth: 6,
+              strokeCap: StrokeCap.round,
+              color: done ? c.tag(TagColor.green).foreground : c.text,
+              backgroundColor: c.border,
+            ),
           ),
         ),
         child,

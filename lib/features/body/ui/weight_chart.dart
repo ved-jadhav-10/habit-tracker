@@ -29,47 +29,52 @@ class WeightChart extends StatelessWidget {
     final max = values.reduce((a, b) => a > b ? a : b);
     final pad = (max - min) < 1 ? 1.0 : (max - min) * 0.15;
 
-    return SizedBox(
-      height: 140,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 28, 0),
-        child: LineChart(
-          LineChartData(
-            minY: min - pad,
-            maxY: max + pad,
-            gridData: FlGridData(
-              drawVerticalLine: false,
-              getDrawingHorizontalLine: (_) => FlLine(color: c.border, strokeWidth: 1),
-            ),
-            borderData: FlBorderData(show: false),
-            titlesData: FlTitlesData(
-              topTitles: const AxisTitles(),
-              rightTitles: const AxisTitles(),
-              bottomTitles: const AxisTitles(),
-              leftTitles: AxisTitles(
-                sideTitles: SideTitles(
-                  showTitles: true,
-                  reservedSize: 36,
-                  maxIncluded: false,
-                  minIncluded: false,
-                  getTitlesWidget: (v, _) => Text(formatNumber(v),
-                      style: AppText.small.copyWith(color: c.muted, fontSize: 10)),
+    return Semantics(
+      label: 'Weight chart, ${w.length} weigh-ins, from ${formatNumber(w.first.weight!)} kg to '
+          '${formatNumber(w.last.weight!)} kg, lowest ${formatNumber(min)}, highest ${formatNumber(max)}',
+      excludeSemantics: true,
+      child: SizedBox(
+        height: 140,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 28, 0),
+          child: LineChart(
+            LineChartData(
+              minY: min - pad,
+              maxY: max + pad,
+              gridData: FlGridData(
+                drawVerticalLine: false,
+                getDrawingHorizontalLine: (_) => FlLine(color: c.border, strokeWidth: 1),
+              ),
+              borderData: FlBorderData(show: false),
+              titlesData: FlTitlesData(
+                topTitles: const AxisTitles(),
+                rightTitles: const AxisTitles(),
+                bottomTitles: const AxisTitles(),
+                leftTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 36,
+                    maxIncluded: false,
+                    minIncluded: false,
+                    getTitlesWidget: (v, _) => Text(formatNumber(v),
+                        style: AppText.small.copyWith(color: c.muted, fontSize: 10)),
+                  ),
                 ),
               ),
-            ),
-            lineTouchData: const LineTouchData(enabled: false),
-            lineBarsData: [
-              LineChartBarData(
-                spots: spots,
-                color: c.text,
-                barWidth: 2,
-                isCurved: false,
-                dotData: FlDotData(
-                  getDotPainter: (a, b, c2, d) =>
-                      FlDotCirclePainter(radius: 3, color: c.text, strokeWidth: 0),
+              lineTouchData: const LineTouchData(enabled: false),
+              lineBarsData: [
+                LineChartBarData(
+                  spots: spots,
+                  color: c.text,
+                  barWidth: 2,
+                  isCurved: false,
+                  dotData: FlDotData(
+                    getDotPainter: (a, b, c2, d) =>
+                        FlDotCirclePainter(radius: 3, color: c.text, strokeWidth: 0),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

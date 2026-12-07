@@ -29,10 +29,17 @@ class HeatmapGrid extends StatelessWidget {
     final lastDay = dateOnly(end);
     final firstMonday = startOfWeek(lastDay).subtract(Duration(days: 7 * (weeks - 1)));
 
+    final from = dayKey(firstMonday);
+    final to = dayKey(lastDay);
+    final active = intensity.entries
+        .where((e) => e.value > 0 && e.key.compareTo(from) >= 0 && e.key.compareTo(to) <= 0)
+        .length;
+
     return LayoutBuilder(builder: (context, box) {
       final cell = ((box.maxWidth - gap * (weeks - 1)) / weeks).clamp(6.0, 28.0);
       return Semantics(
-        label: 'Activity for the last $weeks weeks',
+        excludeSemantics: true,
+        label: 'Activity for the last $weeks weeks, $active active ${active == 1 ? 'day' : 'days'}',
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

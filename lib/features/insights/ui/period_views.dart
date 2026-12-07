@@ -30,42 +30,57 @@ class WeekHabitGrid extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(children: [
-        Row(children: [
-          const Expanded(child: SizedBox()),
-          for (final d in days)
-            SizedBox(
-              width: 32,
-              child: Center(
-                child: Text(DateFormat('E').format(d).substring(0, 1),
-                    style: AppText.small.copyWith(
-                      color: isSameDay(d, today) ? c.text : c.muted,
-                      fontWeight: isSameDay(d, today) ? FontWeight.w700 : FontWeight.w400,
-                    )),
+        ExcludeSemantics(
+          child: Row(children: [
+            const Expanded(child: SizedBox()),
+            for (final d in days)
+              SizedBox(
+                width: 32,
+                child: Center(
+                  child: Text(DateFormat('E').format(d).substring(0, 1),
+                      style: AppText.small.copyWith(
+                        color: isSameDay(d, today) ? c.text : c.muted,
+                        fontWeight: isSameDay(d, today) ? FontWeight.w700 : FontWeight.w400,
+                      )),
+                ),
               ),
-            ),
-        ]),
+          ]),
+        ),
         const SizedBox(height: 4),
         for (final h in habits)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Row(children: [
-              Icon(iconFor(h.icon), size: 16, color: c.muted),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(h.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: AppText.body.copyWith(color: c.text)),
-              ),
-              for (final d in days) _cell(c, h, d),
-            ]),
+          Semantics(
+            label: _summary(h, days),
+            excludeSemantics: true,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(children: [
+                Icon(iconFor(h.icon), size: 16, color: c.muted),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(h.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: AppText.body.copyWith(color: c.text)),
+                ),
+                for (final d in days) _cell(c, h, d),
+              ]),
+            ),
           ),
       ]),
     );
   }
 
+  bool _done(Habit h, DateTime d) =>
+      !d.isAfter(today) && isScheduled(h, d) && isDayOk(h, values[h.id]?[dayKey(d)] ?? 0);
+
+  /// What the squares of one row say, for screen readers.
+  String _summary(Habit h, List<DateTime> days) {
+    final names = [for (final d in days) if (_done(h, d)) DateFormat('EEEE').format(d)];
+    return '${h.name}, ${names.isEmpty ? 'not done this week' : 'done on ${names.join(', ')}'}';
+  }
+
   Widget _cell(AppColors c, Habit h, DateTime d) {
     final future = d.isAfter(today);
     final scheduled = isScheduled(h, d) && !future;
-    final done = scheduled && isDayOk(h, values[h.id]?[dayKey(d)] ?? 0);
+    final done = _done(h, d);
     return SizedBox(
       width: 32,
       child: Center(
@@ -126,6 +141,7 @@ class MonthHeatCalendar extends StatelessWidget {
     final shade = score == null ? null : green.withValues(alpha: 0.15 + 0.7 * score);
     return Semantics(
       label: '${DateFormat('d MMMM').format(date)}${score == null ? '' : ', ${(score * 100).round()} percent'}',
+      excludeSemantics: true,
       child: Container(
         height: 36,
         margin: const EdgeInsets.all(2),
