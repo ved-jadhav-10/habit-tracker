@@ -161,7 +161,8 @@ void main() {
 
     // The restored habits are visible in the UI again.
     await settle(tester);
-    await tester.scrollUntilVisible(find.text('No sugar'), 300, scrollable: find.byType(Scrollable).first);
+    appRouter.go('/track/habits');
+    await settle(tester);
     expect(find.text('No sugar'), findsOneWidget);
 
     // A broken file is rejected without touching the data.
@@ -215,7 +216,7 @@ void main() {
       expect(tester.takeException(), isNull, reason: 'exception at $step');
     }
 
-    String path() => appRouter.routeInformationProvider.value.uri.path;
+    String path() => appRouter.routerDelegate.currentConfiguration.last.matchedLocation;
 
     await check();
     for (final (tab, route) in [('Plan', '/plan'), ('Insights', '/insights'), ('Today', '/today')]) {
