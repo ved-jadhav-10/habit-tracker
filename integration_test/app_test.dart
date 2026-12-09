@@ -41,6 +41,7 @@ void main() {
     final counts = <String, int>{};
     for (final table in db.allTables) {
       final name = table.actualTableName;
+      if (name == 'settings') continue; // the running app writes its own flags here
       final row = await db.customSelect('SELECT COUNT(*) AS c FROM $name').getSingle();
       counts[name] = row.read<int>('c');
     }
