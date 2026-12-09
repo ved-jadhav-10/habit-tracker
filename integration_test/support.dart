@@ -66,7 +66,8 @@ AppDatabase dbOf(WidgetTester tester) => containerOf(tester).read(appDatabasePro
 
 /// Walks the first-run welcome through the UI. Picks the starter habits named in [habits].
 Future<void> completeOnboarding(WidgetTester tester, {List<String> habits = const []}) async {
-  expect(find.text('Welcome'), findsOneWidget);
+  await waitFor(tester, () => find.text('Welcome').evaluate().isNotEmpty, reason: 'the welcome screen');
+  await settle(tester);
   await tester.tap(find.text('Get started'));
   await settle(tester);
   expect(find.text('What do you want to track?'), findsOneWidget);

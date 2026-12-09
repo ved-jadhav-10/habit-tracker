@@ -37,7 +37,7 @@ status=0
   adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS &&
   adb shell dumpsys package "$PKG" | grep -E "POST_NOTIFICATIONS.*granted" &&
   echo "== test" &&
-  flutter test integration_test --no-uninstall --reporter expanded
+  timeout 25m flutter test integration_test --no-uninstall --timeout 300s --reporter expanded
 } 2>&1 | tee "$OUT/run.txt"
 status=${PIPESTATUS[0]}
 

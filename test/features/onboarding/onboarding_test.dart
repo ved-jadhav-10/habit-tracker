@@ -91,4 +91,18 @@ void main() {
     expect(find.text('Today'), findsWidgets);
     await close(tester);
   });
+
+  testWidgets('the welcome buttons fit a 320 dp wide phone', (tester) async {
+    tester.view.physicalSize = const Size(960, 1920);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const App(onboarding: true)));
+    await settle(tester);
+    expect(find.text('Welcome'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await close(tester);
+  });
 }

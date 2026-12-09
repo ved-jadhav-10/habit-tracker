@@ -123,17 +123,27 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
             child: Row(children: [
-              if (_step > 0)
-                TextButton(
-                  onPressed: () => _go(_step - 1),
-                  child: Text('Back', style: AppText.bodyMedium.copyWith(color: c.muted)),
-                )
-              else
-                TextButton(
-                  onPressed: _restore,
-                  child: Text('Restore a backup', style: AppText.bodyMedium.copyWith(color: c.muted)),
+              // Takes the space the main button leaves, so a narrow phone cuts the label short
+              // instead of overflowing.
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: _step > 0
+                      ? TextButton(
+                          onPressed: () => _go(_step - 1),
+                          child: Text('Back', style: AppText.bodyMedium.copyWith(color: c.muted)),
+                        )
+                      : TextButton(
+                          onPressed: _restore,
+                          child: Text(
+                            'Restore a backup',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.bodyMedium.copyWith(color: c.muted),
+                          ),
+                        ),
                 ),
-              const Spacer(),
+              ),
               FilledButton(
                 style: FilledButton.styleFrom(
                   backgroundColor: c.text,

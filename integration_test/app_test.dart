@@ -58,8 +58,8 @@ void main() {
 
     // Closing and reopening the app must keep the data and skip the welcome.
     await launch(tester);
+    await waitFor(tester, () => find.byTooltip('Add').evaluate().isNotEmpty, reason: 'Today after a restart');
     expect(find.text('Welcome'), findsNothing);
-    expect(find.byTooltip('Add'), findsOneWidget);
     expect(find.text('Drink water'), findsWidgets);
     db = dbOf(tester);
     expect((await habitRows(db)).map((h) => h.name), ['Drink water']);
@@ -161,7 +161,8 @@ void main() {
 
     // The restored habits are visible in the UI again.
     await settle(tester);
-    expect(find.text('No sugar'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('No sugar'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('No sugar'), findsOneWidget);
 
     // A broken file is rejected without touching the data.
     await expectLater(service.importJson('this is not json'), throwsA(isA<BackupException>()));
