@@ -13,6 +13,12 @@ import 'core/notifications/providers.dart';
 Future<void> main() async {
   // Lets release builds trim the unused Lucide weight fonts (about 3 MB); no-op at runtime.
   LucideIcons.forceCompileTimeTreeShaking();
+  runApp(await buildApp());
+}
+
+/// The real app with the real plugins and the on-disk database. The on-device tests
+/// pump this instead of calling [main].
+Future<Widget> buildApp() async {
   WidgetsFlutterBinding.ensureInitialized();
   final notifications = LocalNotificationService();
   try {
@@ -20,12 +26,12 @@ Future<void> main() async {
   } catch (e) {
     debugPrint('Notifications are unavailable: $e');
   }
-  runApp(ProviderScope(
+  return ProviderScope(
     overrides: [
       notificationServiceProvider.overrideWithValue(notifications),
       // The iOS widget needs a widget extension built in Xcode; Android only for now.
       if (Platform.isAndroid) homeWidgetServiceProvider.overrideWithValue(const AndroidHomeWidgetService()),
     ],
     child: const App(onboarding: true),
-  ));
+  );
 }
