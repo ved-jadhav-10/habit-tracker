@@ -41,6 +41,27 @@ Commit the new `drift_schemas/drift_schema_vN.json` and the regenerated files. `
 
 To redraw the app icon and splash: `dart run tool/make_icon.dart`, then `dart run flutter_launcher_icons` and `dart run flutter_native_splash:create`.
 
+## Device tests
+
+`integration_test/` runs the real app (real startup, real plugins, an on-disk database) on an Android system and checks:
+
+- first-run onboarding through the UI, landing on Today, and the data surviving a restart
+- creating a habit through the UI and finding it in the database
+- a habit reminder producing real pending notifications (and removing it cancelling them), with notification permission granted
+- backup export to a real file, then wiping the data and restoring it
+- the home-screen widget sync running and its saved data reading back
+- every main screen opening without exceptions
+
+On GitHub: Actions tab, **Device tests**, **Run workflow** (it also runs nightly). It uses an API 34 emulator. The notification permission dialog cannot be tapped from a test, so `tool/run_device_tests.sh` grants it over `adb` first.
+
+Locally, with a device or emulator connected (and `POST_NOTIFICATIONS` granted, e.g. `adb shell pm grant com.dailyos.habit_tracker android.permission.POST_NOTIFICATIONS` after the first install):
+
+```sh
+flutter test integration_test
+```
+
+The tests wipe the app's database, so use a test device rather than one with data you care about. A plain `flutter test` only runs `test/`.
+
 ## Release signing
 
 Without any setup, release builds are signed with the debug key, which is fine for sideloading but not for the Play Store. To sign with your own upload key, create a keystore once:
