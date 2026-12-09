@@ -5,8 +5,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '30 2 * * *'
-  push:
-    branches: [emulator-tests]
 
 concurrency:
   group: device-${{ github.workflow }}-${{ github.ref }}
