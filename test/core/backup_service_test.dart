@@ -37,6 +37,24 @@ void main() {
     expect(await db.select(db.tasks).get(), isEmpty);
   });
 
+  test('open screens see restored data without a restart', () async {
+    await db.into(db.tasks).insert(TasksCompanion.insert(title: 'In the backup'));
+    final backup = await BackupService(db).exportJson();
+    await db.delete(db.tasks).go();
+
+    // A screen that is already listening, as the Plan tab is when you restore from Settings.
+    final seen = <List<String>>[];
+    final sub = db.select(db.tasks).watch().listen((rows) => seen.add([for (final r in rows) r.title]));
+    addTearDown(sub.cancel);
+    await pumpEventQueue();
+    expect(seen.last, isEmpty);
+
+    await BackupService(db).importJson(backup);
+    await pumpEventQueue();
+
+    expect(seen.last, ['In the backup']);
+  });
+
   test('a bad file is rejected and leaves data untouched', () async {
     await db.into(db.tasks).insert(TasksCompanion.insert(title: 'Keep me'));
     final service = BackupService(db);

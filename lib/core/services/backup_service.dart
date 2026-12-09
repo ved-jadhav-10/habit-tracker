@@ -81,6 +81,8 @@ class BackupService {
         }
       }
     });
+    // Raw SQL does not tell drift what changed, so screens already open would keep showing the old data.
+    _db.markTablesUpdated(_db.allTables);
   }
 
   Variable _toVariable(Object? v) => switch (v) {
